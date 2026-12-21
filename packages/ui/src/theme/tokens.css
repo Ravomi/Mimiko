@@ -1,0 +1,22 @@
+:root {
+  --bg-canvas: #171614;
+  --bg-shell: #1d1b18;
+  --bg-surface: #23201c;
+  --bg-surface-elevated: #2c2823;
+  --bg-overlay: rgba(24, 22, 19, 0.86);
+  --bg-overlay-strong: rgba(22, 20, 17, 0.92);
+  --border-subtle: rgba(232, 222, 200, 0.14);
+  --border-strong: rgba(232, 222, 200, 0.24);
+  --color-olive: #5a6b47;
+  --color-olive-card: #435035;
+  --color-olive-bright: #758b5c;
+  --color-terracotta: #b8503d;
+  --color-brand-red: #dc523f;
+  --color-parchment: #e8dec8;
+  --color-parchment-card: #e0d3ba;
+  --color-parchment-muted: rgba(232, 222, 200, 0.64);
+  --color-parchment-faint: rgba(232, 222, 200, 0.42);
+  --color-brass: #c8a35a;
+  --color-brass-soft: rgba(200, 163, 90, 0.26);
+  --color-ink-dark: #2a241d;
+}

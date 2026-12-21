@@ -1,0 +1,19 @@
+{
+  "name": "mimiko-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.23.0",
+  "scripts": {
+    "dev:desktop": "pnpm --filter @mimiko/desktop dev",
+    "dev:web": "pnpm --filter @mimiko/desktop dev:web",
+    "dev:mobile": "pnpm --filter @mimiko/mobile dev",
+    "build:desktop": "pnpm --filter @mimiko/desktop build",
+    "build:web": "pnpm --filter @mimiko/desktop build:web",
+    "build:mobile": "pnpm --filter @mimiko/mobile build",
+    "build": "pnpm build:web && pnpm build:desktop && pnpm build:mobile",
+    "test": "pnpm --filter @mimiko/core test && pnpm --filter @mimiko/desktop test"
+  },
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0 || ^26.0.0"
+  }
+}

@@ -1,0 +1,13 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+allowBuilds:
+  '@lynx-js/lynxtron': true
+minimumReleaseAgeExclude:
+  - "@lynx-js/lynxtron-builder@0.0.35"
+  - "@lynx-js/lynxtron-dev-plugins@0.0.35"
+  - "@lynx-js/lynxtron-runtime-darwin-arm64-devtool@0.0.35"
+  - "@lynx-js/lynxtron-runtime-darwin-x64-devtool@0.0.35"
+  - "@lynx-js/lynxtron-runtime-linux-x64-devtool@0.0.35"
+  - "@lynx-js/lynxtron-runtime-win32-x64-devtool@0.0.35"
+  - "@lynx-js/lynxtron@0.0.35"

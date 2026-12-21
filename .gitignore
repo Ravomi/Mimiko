@@ -1,0 +1,9 @@
+node_modules
+dist
+output
+.rspeedy
+.DS_Store
+*.log
+*.local
+.env
+.env.*

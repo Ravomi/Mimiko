@@ -1,0 +1,13 @@
+appId: com.arcraven.mimiko
+productName: Mimiko
+directories:
+  output: dist/release
+files:
+  - from: dist/desktop
+    to: .
+mac:
+  icon: resources/lynxtron.icns
+win:
+  icon: resources/lynxtron.ico
+linux:
+  icon: resources/lynxtron.png
