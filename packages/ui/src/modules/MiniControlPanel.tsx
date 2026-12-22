@@ -1,5 +1,6 @@
 import { clampFloat } from '@mimiko/core';
 import type { MiniAction, TelemetryState } from '@mimiko/core';
+import { sfIcons } from '../icons/sfIcons';
 
 export interface MiniControlPanelProps {
   telemetry: TelemetryState;
@@ -26,7 +27,7 @@ interface BrassSliderProps {
   onSelectStep: (value: number) => void;
 }
 
-function BrassSlider({
+export function BrassSlider({
   valuePercent,
   steps,
   stacked = false,
@@ -92,7 +93,7 @@ export function MiniControlPanel({
           : 'mmk-card-fill mmk-ctrl-unified'
       }
     >
-      {/* Wide Desktop/Tablet 3x3 micro-matte pill console */}
+      {/* Wide Desktop/Tablet 3x3 beveled keycap console */}
       <view
         className="mmk-ctrl-wide-layer"
         style={{
@@ -138,9 +139,14 @@ export function MiniControlPanel({
               <text className="mmk-ctrl-btn-text">俯仰</text>
             </view>
             <view
-              className="mmk-ctrl-btn mmk-ctrl-btn-last"
+              className="mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic"
               bindtap={onRollD20}
             >
+              <image
+                className="mmk-sf-icon-btn"
+                src={sfIcons.dice}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-btn-text">D20 骰子</text>
             </view>
           </view>
@@ -169,11 +175,16 @@ export function MiniControlPanel({
             <view
               className={
                 isListening
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-listening'
-                  : 'mmk-ctrl-btn mmk-ctrl-btn-last'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic mmk-ctrl-btn-listening'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic'
               }
               bindtap={onToggleVoice}
             >
+              <image
+                className="mmk-sf-icon-btn"
+                src={isListening ? sfIcons.waveform : sfIcons.mic}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-btn-text">
                 {isListening ? '聆听中...' : '语音对话'}
               </text>
@@ -234,7 +245,7 @@ export function MiniControlPanel({
         </view>
       </view>
 
-      {/* Mobile 9:16 3-zone touch layout: D-Pad | dual brass sliders | D20 & Voice */}
+      {/* Mobile 9:16 3-zone touch layout with genuine Apple SF Symbol arrows */}
       <view
         className="mmk-ctrl-touch-layer"
         style={{
@@ -247,6 +258,7 @@ export function MiniControlPanel({
         <view className="mmk-touch-zones">
           <view className="mmk-dpad">
             <view
+              data-testid="dpad-up"
               className={
                 activeAction === 'forward'
                   ? 'mmk-dpad-btn mmk-ctrl-btn-active'
@@ -254,10 +266,15 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('forward')}
             >
-              <text className="mmk-dpad-arrow">▲</text>
+              <image
+                className="mmk-sf-icon-dpad"
+                src={sfIcons.up}
+                mode="aspectFit"
+              />
             </view>
             <view className="mmk-dpad-mid">
               <view
+                data-testid="dpad-left"
                 className={
                   activeAction === 'turn_left'
                     ? 'mmk-dpad-btn mmk-ctrl-btn-active'
@@ -265,7 +282,11 @@ export function MiniControlPanel({
                 }
                 bindtap={() => onAction('turn_left')}
               >
-                <text className="mmk-dpad-arrow">◀</text>
+                <image
+                  className="mmk-sf-icon-dpad"
+                  src={sfIcons.left}
+                  mode="aspectFit"
+                />
               </view>
               <view
                 className={
@@ -276,6 +297,7 @@ export function MiniControlPanel({
                 bindtap={() => onAction('hop')}
               />
               <view
+                data-testid="dpad-right"
                 className={
                   activeAction === 'turn_right'
                     ? 'mmk-dpad-btn mmk-ctrl-btn-active'
@@ -283,10 +305,15 @@ export function MiniControlPanel({
                 }
                 bindtap={() => onAction('turn_right')}
               >
-                <text className="mmk-dpad-arrow">▶</text>
+                <image
+                  className="mmk-sf-icon-dpad"
+                  src={sfIcons.right}
+                  mode="aspectFit"
+                />
               </view>
             </view>
             <view
+              data-testid="dpad-down"
               className={
                 activeAction === 'backward'
                   ? 'mmk-dpad-btn mmk-ctrl-btn-active'
@@ -294,7 +321,11 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('backward')}
             >
-              <text className="mmk-dpad-arrow">▼</text>
+              <image
+                className="mmk-sf-icon-dpad"
+                src={sfIcons.down}
+                mode="aspectFit"
+              />
             </view>
           </view>
 
@@ -320,17 +351,30 @@ export function MiniControlPanel({
           </view>
 
           <view className="mmk-touch-actions">
-            <view className="mmk-touch-action-btn" bindtap={onRollD20}>
+            <view
+              className="mmk-touch-action-btn mmk-ctrl-btn-row-ic"
+              bindtap={onRollD20}
+            >
+              <image
+                className="mmk-sf-icon-btn"
+                src={sfIcons.dice}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-btn-text">D20 骰子</text>
             </view>
             <view
               className={
                 isListening
-                  ? 'mmk-touch-action-btn mmk-touch-action-btn-last mmk-ctrl-btn-listening'
-                  : 'mmk-touch-action-btn mmk-touch-action-btn-last'
+                  ? 'mmk-touch-action-btn mmk-touch-action-btn-last mmk-ctrl-btn-row-ic mmk-ctrl-btn-listening'
+                  : 'mmk-touch-action-btn mmk-touch-action-btn-last mmk-ctrl-btn-row-ic'
               }
               bindtap={onToggleVoice}
             >
+              <image
+                className="mmk-sf-icon-btn"
+                src={isListening ? sfIcons.waveform : sfIcons.mic}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-btn-text">
                 {isListening ? '聆听中...' : '语音互动'}
               </text>

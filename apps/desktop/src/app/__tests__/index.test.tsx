@@ -3,7 +3,7 @@ import { describe, expect, it } from '@rstest/core';
 import { fireEvent, render, waitFor } from '@lynx-js/react/testing-library';
 import { MimikoApp } from '@mimiko/ui';
 
-describe('Mimiko Desktop App — Full Interactivity', () => {
+describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () => {
   it('renders live telemetry badge, personas, and worldbooks on desktop', () => {
     const { getByText } = render(
       <MimikoApp
@@ -46,7 +46,7 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect((await findAllByText('指令：轻蹦跳跃')).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('rolls D20 dice and dismisses toast cleanly', async () => {
+  it('rolls D20 dice medallion, rerolls, and dismisses cleanly', async () => {
     const { getAllByText, getByText, findByText, queryByText } = render(
       <MimikoApp
         hostPlatform="desktop"
@@ -55,14 +55,19 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     );
     fireEvent.tap(getAllByText('D20 骰子')[0]!);
     expect(await findByText('D20 检定')).toBeInTheDocument();
+    expect(await findByText('再掷一次')).toBeInTheDocument();
+
+    fireEvent.tap(getByText('再掷一次'));
+    expect(await findByText('D20 检定')).toBeInTheDocument();
+
     fireEvent.tap(getByText('轻点关闭 ×'));
     await waitFor(() => {
       expect(queryByText('D20 检定')).not.toBeInTheDocument();
     });
   });
 
-  it('toggles voice listening state and triggers persona reply on second tap', async () => {
-    const { getByText, findByText } = render(
+  it('toggles voice listening state and submits prompt via command send icon', async () => {
+    const { getByText, getByTestId, findByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
@@ -72,51 +77,51 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect(await findByText('语音互动 · 聆听中')).toBeInTheDocument();
 
     fireEvent.tap(getByText('语音互动 · 聆听中'));
-    fireEvent.tap(getByText('↵'));
+    fireEvent.tap(getByTestId('cmd-send'));
     expect(await findByText(/环顾桌面战况|激励曲/)).toBeInTheDocument();
   });
 
   it('boosts active persona affinity on interact feedback', async () => {
-    const { getByText, findByText } = render(
+    const { getAllByText, getByText, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
       />
     );
-    expect(getByText('75%')).toBeInTheDocument();
+    expect(getAllByText('75%').length).toBeGreaterThanOrEqual(1);
     fireEvent.tap(getByText('互动反馈'));
-    expect(await findByText('77%')).toBeInTheDocument();
+    expect((await findAllByText('77%')).length).toBeGreaterThanOrEqual(1);
     expect(await findByText(/契合度提升至 77%/)).toBeInTheDocument();
   });
 
   it('cycles through all 4 worldbooks by tapping front card', async () => {
-    const { getByText, findByText } = render(
+    const { getAllByText, findByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
       />
     );
-    fireEvent.tap(getByText('费伦大陆'));
+    fireEvent.tap(getAllByText('费伦大陆')[0]!);
     expect(await findByText(/世界书 · 剑湾编年史/)).toBeInTheDocument();
 
-    fireEvent.tap(getByText('剑湾编年史'));
+    fireEvent.tap(getAllByText('剑湾编年史')[0]!);
     expect(await findByText(/世界书 · 深水城秘闻/)).toBeInTheDocument();
 
-    fireEvent.tap(getByText('深水城秘闻'));
+    fireEvent.tap(getAllByText('深水城秘闻')[0]!);
     expect(await findByText(/世界书 · 幽暗地域/)).toBeInTheDocument();
   });
 
-  it('switches personas and produces in-character reply via command capsule', async () => {
-    const { getByText, findByText } = render(
+  it('switches personas and produces in-character reply via command send button', async () => {
+    const { getAllByText, getByTestId, findByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
       />
     );
-    fireEvent.tap(getByText('长者法师'));
+    fireEvent.tap(getAllByText('长者法师')[0]!);
     expect(await findByText('人设已切换')).toBeInTheDocument();
 
-    fireEvent.tap(getByText('↵'));
+    fireEvent.tap(getByTestId('cmd-send'));
     expect(await findByText(/奥术推演/)).toBeInTheDocument();
   });
 
@@ -133,24 +138,24 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect(await findByText(/LIVE · Mini-01/)).toBeInTheDocument();
   });
 
-  it('supports mobile D-Pad, voice toggle, and expanded tab detail views', async () => {
-    const { getByText, findByText, findAllByText } = render(
+  it('supports mobile SF Symbol D-Pad and opens Persona & Worldbook studio tabs', async () => {
+    const { getByText, getByTestId, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="mobile"
         initialViewport={{ width: 390, height: 844 }}
       />
     );
 
-    fireEvent.tap(getByText('▲'));
+    fireEvent.tap(getByTestId('dpad-up'));
     expect((await findAllByText('指令：前进')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('◀'));
+    fireEvent.tap(getByTestId('dpad-left'));
     expect((await findAllByText('左转 -15°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('▶'));
+    fireEvent.tap(getByTestId('dpad-right'));
     expect((await findAllByText('右转 0°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('▼'));
+    fireEvent.tap(getByTestId('dpad-down'));
     expect((await findAllByText('指令：后退')).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.tap(getByText('人设'));
@@ -158,6 +163,41 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
 
     fireEvent.tap(getByText('世界书'));
     expect(await findByText(/标签：/)).toBeInTheDocument();
+  });
+
+  it('opens and operates all 4 functional studio views from the left NavRail', async () => {
+    const { getByTestId, findByText, findAllByText } = render(
+      <MimikoApp
+        hostPlatform="desktop"
+        initialViewport={{ width: 1280, height: 720 }}
+      />
+    );
+
+    // 1. Tactical Control & Polyhedral Dice Workshop
+    fireEvent.tap(getByTestId('nav-control'));
+    expect(await findByText('战术控制与多面骰工坊')).toBeInTheDocument();
+    fireEvent.tap(getByTestId('roll-d12'));
+    expect(await findByText('D12 检定')).toBeInTheDocument();
+    fireEvent.tap(getByTestId('grid-E4'));
+    expect((await findAllByText(/E4/)).length).toBeGreaterThanOrEqual(1);
+
+    // 2. Persona & Voice Studio + Add Preset
+    fireEvent.tap(getByTestId('nav-personas'));
+    expect(await findByText('角色卡与声纹工坊')).toBeInTheDocument();
+    fireEvent.tap(getByTestId('persona-add-preset'));
+    expect(await findByText('圣武士·誓约者')).toBeInTheDocument();
+
+    // 3. Campaign Worldbook Grimoire
+    fireEvent.tap(getByTestId('nav-worldbooks'));
+    expect(await findByText('战役世界书典籍库')).toBeInTheDocument();
+    expect(await findByText(/标签：/)).toBeInTheDocument();
+
+    // 4. Mini-01 Hardware Diagnostics
+    fireEvent.tap(getByTestId('nav-device'));
+    expect(await findByText('Mini-01 硬件与连接诊断')).toBeInTheDocument();
+
+    // Close back to main stage
+    fireEvent.tap(getByTestId('drawer-close'));
   });
 
   it('keeps the same 6 shared cards mounted across Desktop, Tablet, and Mobile viewports', () => {
@@ -168,15 +208,15 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     ];
 
     for (const vp of viewports) {
-      const { getByText, getAllByText, unmount } = render(
+      const { getAllByText, getByTestId, unmount } = render(
         <MimikoApp hostPlatform="desktop" initialViewport={vp} />
       );
       expect(getAllByText(/Mini-01/).length).toBeGreaterThanOrEqual(1);
       expect(getAllByText('D20 骰子').length).toBeGreaterThanOrEqual(1);
-      expect(getByText('吟游诗人·贤者')).toBeInTheDocument();
-      expect(getByText('费伦大陆')).toBeInTheDocument();
-      expect(getByText('幽暗地域')).toBeInTheDocument();
-      expect(getByText('↵')).toBeInTheDocument();
+      expect(getAllByText('吟游诗人·贤者').length).toBeGreaterThanOrEqual(1);
+      expect(getAllByText('费伦大陆').length).toBeGreaterThanOrEqual(1);
+      expect(getAllByText('幽暗地域').length).toBeGreaterThanOrEqual(1);
+      expect(getByTestId('cmd-send')).toBeInTheDocument();
       unmount();
     }
   });

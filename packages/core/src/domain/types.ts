@@ -1,5 +1,11 @@
 export type BreakpointMode = 'desktop' | 'tablet' | 'mobile';
 export type MobileTab = 'view' | 'control' | 'personas' | 'worldbooks';
+export type WorkspaceSection =
+  | 'view'
+  | 'control'
+  | 'personas'
+  | 'worldbooks'
+  | 'device';
 export type VideoFeedMode = 'artwork' | 'webcam' | 'stream';
 export type HostPlatform = 'desktop' | 'web' | 'mobile';
 

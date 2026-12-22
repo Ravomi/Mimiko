@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from '@lynx-js/react';
 import { QUICK_PROMPTS } from '@mimiko/core';
+import { sfIcons } from '../icons/sfIcons';
 
 export interface CommandBarProps {
   placeholder?: string;
@@ -76,7 +77,11 @@ export function CommandBar({
     <view className="mmk-cmd-wrap">
       <view className="mmk-cmd-bar">
         <view className="mmk-cmd-icon" bindtap={handleSubmitTap}>
-          <text className="mmk-cmd-icon-text">✦</text>
+          <image
+            className="mmk-sf-icon-sm"
+            src={sfIcons.sparkleBrass}
+            mode="aspectFit"
+          />
         </view>
         <input
           key={`cmd-${inputVersion}`}
@@ -89,8 +94,16 @@ export function CommandBar({
           bindinput={handleInput}
           bindconfirm={handleConfirm}
         />
-        <view className="mmk-cmd-enter-hit" bindtap={handleSubmitTap}>
-          <text className="mmk-cmd-enter-glyph">↵</text>
+        <view
+          className="mmk-cmd-enter-hit"
+          data-testid="cmd-send"
+          bindtap={handleSubmitTap}
+        >
+          <image
+            className="mmk-sf-icon-send"
+            src={sfIcons.send}
+            mode="aspectFit"
+          />
         </view>
       </view>
     </view>

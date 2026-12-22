@@ -1,42 +1,43 @@
 import { clampFloat, smoothstep } from '@mimiko/core';
-import type { MobileTab } from '@mimiko/core';
+import type { MobileTab, WorkspaceSection } from '@mimiko/core';
 import avatarBard from '../assets/avatar-bard.jpg';
+import { sfIcons } from '../icons/sfIcons';
 
 export interface NavRailProps {
   width: number;
   height: number;
   mobileProgress: number;
-  sidebarCollapsed?: boolean;
-  activeTab: MobileTab;
-  onSelectTab: (tab: MobileTab) => void;
+  activeSection: WorkspaceSection;
+  onSelectSection: (section: WorkspaceSection) => void;
   onBrandTap: () => void;
-  onToggleSidebar: () => void;
   onCyclePersona: () => void;
 }
 
-const RAIL_ITEMS: Array<{ id: MobileTab; label: string }> = [
+const MOBILE_ITEMS: Array<{ id: MobileTab; label: string }> = [
   { id: 'view', label: '视角' },
   { id: 'control', label: '控制' },
   { id: 'personas', label: '人设' },
   { id: 'worldbooks', label: '世界书' },
 ];
 
-const WIDE_DOTS: Array<{ id: string; tab?: MobileTab; isCollapse?: boolean }> = [
-  { id: 'dot-view', tab: 'view' },
-  { id: 'dot-ctrl', tab: 'control' },
-  { id: 'dot-personas', tab: 'personas' },
-  { id: 'dot-wb', tab: 'worldbooks' },
-  { id: 'dot-toggle', isCollapse: true },
+const WIDE_SECTIONS: Array<{
+  id: WorkspaceSection;
+  icon: string;
+  label: string;
+}> = [
+  { id: 'view', icon: sfIcons.navPov, label: '主视角' },
+  { id: 'control', icon: sfIcons.navCtrl, label: '战术与骰子' },
+  { id: 'personas', icon: sfIcons.navPersona, label: '人设工坊' },
+  { id: 'worldbooks', icon: sfIcons.navWorldbook, label: '世界书库' },
+  { id: 'device', icon: sfIcons.navDevice, label: '硬件诊断' },
 ];
 
 export function NavRail({
   width,
   height,
-  sidebarCollapsed = false,
-  activeTab,
-  onSelectTab,
+  activeSection,
+  onSelectSection,
   onBrandTap,
-  onToggleSidebar,
   onCyclePersona,
 }: NavRailProps) {
   const compactVertT = smoothstep(260, 90, height);
@@ -52,7 +53,7 @@ export function NavRail({
 
   return (
     <view className="mmk-nav-root">
-      {/* Wide vertical split rail: circular brass star badge + pill capsule */}
+      {/* Wide vertical split rail: circular brass sparkle badge + SF Symbol capsule */}
       <view
         className="mmk-nav-wide-layer"
         style={{
@@ -62,6 +63,7 @@ export function NavRail({
       >
         <view
           className="mmk-rail-top-circle"
+          data-testid="nav-brand"
           style={{
             left: '0px',
             top: '0px',
@@ -71,7 +73,11 @@ export function NavRail({
           }}
           bindtap={onBrandTap}
         >
-          <text className="mmk-rail-star">✦</text>
+          <image
+            className="mmk-sf-icon-lg"
+            src={sfIcons.sparkleBrass}
+            mode="aspectFit"
+          />
         </view>
 
         <view
@@ -84,27 +90,38 @@ export function NavRail({
             borderRadius: `${(width / 2).toFixed(1)}px`,
           }}
         >
-          <view className="mmk-rail-dot-stack">
-            {WIDE_DOTS.map((dot) => {
-              const isActive = dot.tab ? activeTab === dot.tab : sidebarCollapsed;
+          <view className="mmk-rail-icon-stack">
+            {WIDE_SECTIONS.map((item) => {
+              const isActive = activeSection === item.id;
               return (
                 <view
-                  key={dot.id}
-                  className="mmk-rail-dot-hit"
+                  key={item.id}
+                  data-testid={`nav-${item.id}`}
+                  className={
+                    isActive
+                      ? 'mmk-rail-icon-btn mmk-rail-icon-btn-active'
+                      : 'mmk-rail-icon-btn'
+                  }
                   bindtap={() => {
-                    if (dot.isCollapse) {
-                      onToggleSidebar();
-                    } else if (dot.tab) {
-                      onSelectTab(dot.tab);
+                    if (isActive && item.id !== 'view') {
+                      onSelectSection('view');
+                    } else {
+                      onSelectSection(item.id);
                     }
                   }}
                 >
                   <view
                     className={
                       isActive
-                        ? 'mmk-rail-dot mmk-rail-dot-active'
-                        : 'mmk-rail-dot'
+                        ? 'mmk-rail-active-pip mmk-rail-active-pip-on'
+                        : 'mmk-rail-active-pip'
                     }
+                  />
+                  <image
+                    className="mmk-sf-icon-nav"
+                    src={item.icon}
+                    mode="aspectFit"
+                    style={{ opacity: isActive ? 1 : 0.42 }}
                   />
                 </view>
               );
@@ -137,14 +154,14 @@ export function NavRail({
           pointerEvents: tabOpacity < 0.35 ? 'none' : 'auto',
         }}
       >
-        {RAIL_ITEMS.map((item, idx) => {
-          const isActive = activeTab === item.id;
+        {MOBILE_ITEMS.map((item, idx) => {
+          const isActive = activeSection === item.id;
           return (
             <view key={item.id} className="mmk-mobile-tab-cell">
               {idx > 0 ? <view className="mmk-mobile-tab-divider" /> : null}
               <view
                 className="mmk-mobile-tab-btn"
-                bindtap={() => onSelectTab(item.id)}
+                bindtap={() => onSelectSection(item.id)}
               >
                 <text
                   className={

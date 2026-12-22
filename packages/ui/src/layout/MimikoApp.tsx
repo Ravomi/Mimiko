@@ -7,7 +7,7 @@ import {
   createMockAiOrchestrator,
   createMockDeviceBridge,
   resolveBreakpoint,
-  rollD20,
+  rollPolyhedral,
 } from '@mimiko/core';
 import type {
   BreakpointMode,
@@ -15,11 +15,13 @@ import type {
   HostBridgeLike,
   HostPlatform,
   MiniAction,
-  MobileTab,
   Persona,
+  PolyhedralSides,
   StageBox,
   TelemetryState,
   VideoFeedMode,
+  WorldbookEntry,
+  WorkspaceSection,
 } from '@mimiko/core';
 import { CommandBar } from '../modules/CommandBar';
 import { MiniControlPanel } from '../modules/MiniControlPanel';
@@ -27,6 +29,7 @@ import { NavRail } from '../modules/NavRail';
 import { POVViewport } from '../modules/POVViewport';
 import { PersonaPanel } from '../modules/PersonaPanel';
 import { WorldbookDeck } from '../modules/WorldbookDeck';
+import { WorkspaceDrawer } from '../modules/WorkspaceDrawer';
 import '../theme/tokens.css';
 import './MimikoApp.css';
 
@@ -115,6 +118,8 @@ function boxToStyle(box: StageBox) {
   };
 }
 
+const GRID_COLS = 'ABCDEFGH';
+
 export function MimikoApp({
   hostPlatform = 'desktop',
   initialViewport,
@@ -129,16 +134,20 @@ export function MimikoApp({
 
   const [telemetry, setTelemetry] = useState<TelemetryState>(INITIAL_TELEMETRY);
   const [activeAction, setActiveAction] = useState<MiniAction | null>(null);
+  const actionPulseRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [personas, setPersonas] = useState<Persona[]>(() =>
     DEFAULT_PERSONAS.map((p) => ({ ...p }))
   );
   const [activePersonaId, setActivePersonaId] = useState<string>(
     DEFAULT_PERSONAS[0]?.id || 'bard'
   );
+  const [worldbooks, setWorldbooks] = useState<WorldbookEntry[]>(() =>
+    DEFAULT_WORLDBOOKS.map((w) => ({ ...w, tags: [...w.tags] }))
+  );
   const [activeWorldbookId, setActiveWorldbookId] = useState<string>(
     DEFAULT_WORLDBOOKS[0]?.id || 'faerun'
   );
-  const [mobileTab, setMobileTab] = useState<MobileTab>('view');
+  const [activeSection, setActiveSection] = useState<WorkspaceSection>('view');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [isListening, setIsListening] = useState<boolean>(false);
   const [gridPos, setGridPos] = useState<{ col: number; row: number }>({
@@ -149,12 +158,32 @@ export function MimikoApp({
   const [hopOffset, setHopOffset] = useState<number>(0);
   const hopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [feedMode, setFeedMode] = useState<VideoFeedMode>('artwork');
-  const gridCoord = `${'ABCDEFGH'[gridPos.col] || 'D'}${gridPos.row}`;
+  const gridCoord = `${GRID_COLS[gridPos.col] || 'D'}${gridPos.row}`;
   const feedModeRef = useRef<VideoFeedMode>('artwork');
   const [webcamStatus, setWebcamStatus] = useState<string>('');
   const [toastTitle, setToastTitle] = useState<string | undefined>(undefined);
   const [toastText, setToastText] = useState<string | null>(null);
   const [toastDice, setToastDice] = useState<DiceRollResult | null>(null);
+  const [diceHistory, setDiceHistory] = useState<DiceRollResult[]>([]);
+  const [lastDiceSides, setLastDiceSides] = useState<PolyhedralSides>(20);
+  const [commandLogs, setCommandLogs] = useState<string[]>([
+    '[INIT] Mini-01 胸前摄像头 1080p 仿真遥测就绪',
+    '[GRID] 初始格位 D5 · 俯仰 +12° · 航向 0°',
+  ]);
+
+  const appendLog = useCallback((entry: string) => {
+    setCommandLogs((prev) => [entry, ...prev].slice(0, 12));
+  }, []);
+
+  const flashAction = useCallback((action: MiniAction) => {
+    setActiveAction(action);
+    if (actionPulseRef.current) {
+      clearTimeout(actionPulseRef.current);
+    }
+    actionPulseRef.current = setTimeout(() => {
+      setActiveAction(null);
+    }, 340);
+  }, []);
 
   const deviceBridge = useMemo(
     () => createMockDeviceBridge(INITIAL_TELEMETRY, SAFE_HOST_BRIDGE),
@@ -201,6 +230,9 @@ export function MimikoApp({
       if (hopTimerRef.current) {
         clearTimeout(hopTimerRef.current);
       }
+      if (actionPulseRef.current) {
+        clearTimeout(actionPulseRef.current);
+      }
     };
   }, []);
 
@@ -226,6 +258,7 @@ export function MimikoApp({
     }
     const next = deviceBridge.getTelemetry();
     setTelemetry(next);
+    appendLog(`[LINK] 状态切换 -> ${next.isLive ? 'LIVE' : 'STANDBY'}`);
     setToastDice(null);
     setToastTitle(`${next.deviceId} · 连接状态`);
     setToastText(
@@ -233,12 +266,12 @@ export function MimikoApp({
         ? '已恢复 LIVE 仿真遥测连接。'
         : '已切换为 STANDBY 待机模式，点击状态条可随时恢复。'
     );
-  }, [deviceBridge, telemetry.deviceId, telemetry.isLive]);
+  }, [appendLog, deviceBridge, telemetry.deviceId, telemetry.isLive]);
 
   const handleAction = useCallback(
     async (action: MiniAction) => {
       'background only';
-      setActiveAction(action);
+      flashAction(action);
       const next = await deviceBridge.sendAction(action);
       setTelemetry(next);
 
@@ -262,20 +295,46 @@ export function MimikoApp({
         }, 220);
       }
 
+      const label = next.lastActionLabel || '指令已发送';
+      appendLog(`[CMD] ${label}`);
       setToastDice(null);
       setToastTitle(`Mini-01 · ${hostPlatform.toUpperCase()}`);
-      setToastText(next.lastActionLabel || '指令已发送');
+      setToastText(label);
     },
-    [deviceBridge, hostPlatform]
+    [appendLog, deviceBridge, flashAction, hostPlatform]
   );
+
+  const handleMoveToGrid = useCallback(
+    (col: number, row: number) => {
+      setGridPos({ col, row });
+      const label = `${GRID_COLS[col] || 'D'}${row}`;
+      setCameraZoom(Number((1.0 + (6 - Math.min(6, row)) * 0.04).toFixed(2)));
+      appendLog(`[GRID] 战术移动 -> 格位 ${label}`);
+      setToastDice(null);
+      setToastTitle('战术格位已定位');
+      setToastText(`微缩模型已移动至格位 ${label}`);
+    },
+    [appendLog]
+  );
+
+  const handleResetCamera = useCallback(() => {
+    setGridPos({ col: 3, row: 5 });
+    setCameraZoom(1.0);
+    setHopOffset(0);
+    appendLog('[CAM] 镜头与格位已归中 -> D5');
+    setToastDice(null);
+    setToastTitle('镜头归中');
+    setToastText('已重置为格位 D5 默认主观视角。');
+  }, [appendLog]);
 
   const handleSpeedChange = useCallback(
     async (speed: number) => {
       'background only';
       const next = await deviceBridge.setSpeed(speed);
       setTelemetry(next);
+      appendLog(`[SPD] 底盘速度 -> ${speed}%`);
     },
-    [deviceBridge]
+    [appendLog, deviceBridge]
   );
 
   const handlePitchChange = useCallback(
@@ -283,42 +342,57 @@ export function MimikoApp({
       'background only';
       const next = await deviceBridge.setPitch(angle);
       setTelemetry(next);
+      appendLog(`[PITCH] 胸前俯仰 -> ${angle}°`);
     },
-    [deviceBridge]
+    [appendLog, deviceBridge]
+  );
+
+  const handleRollDie = useCallback(
+    (sides: PolyhedralSides) => {
+      setLastDiceSides(sides);
+      const result = rollPolyhedral(sides);
+      setDiceHistory((prev) => [result, ...prev].slice(0, 8));
+      appendLog(`[DICE] ${result.formula.toUpperCase()} -> ${result.value}`);
+      setToastText(null);
+      setToastTitle(`D${sides} 检定`);
+      setToastDice(result);
+    },
+    [appendLog]
   );
 
   const handleRollD20 = useCallback(() => {
-    const result = rollD20();
-    setToastText(null);
-    setToastTitle('D20 检定');
-    setToastDice(result);
-  }, []);
+    handleRollDie(20);
+  }, [handleRollDie]);
+
+  const handleRerollDice = useCallback(() => {
+    handleRollDie(lastDiceSides);
+  }, [handleRollDie, lastDiceSides]);
 
   const handleSubmitPrompt = useCallback(
     async (text: string) => {
       'background only';
       const persona =
         personas.find((p) => p.id === activePersonaId) || personas[0]!;
-      const worldbook = DEFAULT_WORLDBOOKS.find(
-        (w) => w.id === activeWorldbookId
-      );
+      const worldbook = worldbooks.find((w) => w.id === activeWorldbookId);
       const reply = await aiOrchestrator.sendPrompt({
         text,
         persona,
         worldbook,
       });
+      appendLog(`[AI] ${persona.nameZh}: ${text.slice(0, 18)}`);
       setToastDice(null);
       setToastTitle(persona.nameZh);
       setToastText(reply.content);
     },
-    [activePersonaId, activeWorldbookId, aiOrchestrator, personas]
+    [activePersonaId, activeWorldbookId, aiOrchestrator, appendLog, personas, worldbooks]
   );
 
   const handleToggleVoice = useCallback(async () => {
     'background only';
     if (!isListening) {
       setIsListening(true);
-      setActiveAction('voice_chat');
+      flashAction('voice_chat');
+      appendLog('[VOICE] 开始聆听语音指令');
       setToastDice(null);
       setToastTitle('语音互动 · 聆听中');
       setToastText('正在模拟采集语音指令，再次点击「聆听中...」结束并发送。');
@@ -326,11 +400,11 @@ export function MimikoApp({
     }
     setIsListening(false);
     await handleSubmitPrompt('通过语音询问当前局势');
-  }, [handleSubmitPrompt, isListening]);
+  }, [appendLog, flashAction, handleSubmitPrompt, isListening]);
 
   const handleInteract = useCallback(async () => {
     'background only';
-    setActiveAction('interact');
+    flashAction('interact');
     const nextTelemetry = await deviceBridge.sendAction('interact');
     setTelemetry(nextTelemetry);
     const current =
@@ -341,22 +415,24 @@ export function MimikoApp({
         p.id === current.id ? { ...p, affinityPercent: boosted } : p
       )
     );
+    appendLog(`[ACT] 互动反馈 -> ${current.nameZh} 契合度 ${boosted}%`);
     setToastDice(null);
     setToastTitle(`${current.nameZh} · 互动反馈`);
     setToastText(`微缩模型轻轻点头致意，契合度提升至 ${boosted}%！`);
-  }, [activePersonaId, deviceBridge, personas]);
+  }, [activePersonaId, appendLog, deviceBridge, flashAction, personas]);
 
   const handleSelectPersona = useCallback(
     (personaId: string) => {
       setActivePersonaId(personaId);
       const target = personas.find((p) => p.id === personaId);
       if (target) {
+        appendLog(`[PERSONA] 切换人设 -> ${target.nameZh}`);
         setToastDice(null);
         setToastTitle('人设已切换');
         setToastText(`${target.nameZh}（${target.voiceStyle}）`);
       }
     },
-    [personas]
+    [appendLog, personas]
   );
 
   const handleCyclePersona = useCallback(() => {
@@ -365,26 +441,87 @@ export function MimikoApp({
     handleSelectPersona(next.id);
   }, [activePersonaId, handleSelectPersona, personas]);
 
-  const handleSelectWorldbook = useCallback((entryId: string) => {
-    setActiveWorldbookId(entryId);
-    const entry = DEFAULT_WORLDBOOKS.find((w) => w.id === entryId);
-    if (entry) {
-      setToastDice(null);
-      setToastTitle(`世界书 · ${entry.titleZh}`);
-      setToastText(entry.summary);
-    }
-  }, []);
+  const handleUpdatePersonaVoice = useCallback(
+    (id: string, voiceStyle: string) => {
+      setPersonas((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, voiceStyle } : p))
+      );
+      appendLog(`[VOICE] 更新音色 -> ${voiceStyle}`);
+    },
+    [appendLog]
+  );
+
+  const handleUpdatePersonaPrompt = useCallback(
+    (id: string, prompt: string) => {
+      setPersonas((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, systemPrompt: prompt } : p))
+      );
+      appendLog('[PERSONA] 已更新角色系统提示词');
+    },
+    [appendLog]
+  );
+
+  const handleAddPersonaPreset = useCallback(() => {
+    setPersonas((prev) => {
+      if (prev.some((p) => p.id === 'paladin')) {
+        return prev;
+      }
+      const next: Persona = {
+        id: 'paladin',
+        nameZh: '圣武士·誓约者',
+        nameEn: 'Oath Paladin',
+        affinityPercent: 64,
+        accent: 'brass',
+        voiceStyle: '威严圣武士',
+        systemPrompt:
+          '你是一位恪守光辉誓约的圣武士，语调沉稳可靠，善于守护队友与裁定正义。',
+      };
+      return [...prev, next];
+    });
+    setActivePersonaId('paladin');
+    appendLog('[PERSONA] 已新建角色预设：圣武士·誓约者');
+  }, [appendLog]);
+
+  const handleSelectWorldbook = useCallback(
+    (entryId: string) => {
+      setActiveWorldbookId(entryId);
+      const entry = worldbooks.find((w) => w.id === entryId);
+      if (entry) {
+        appendLog(`[BOOK] 挂载世界书 -> ${entry.titleZh}`);
+        setToastDice(null);
+        setToastTitle(`世界书 · ${entry.titleZh}`);
+        setToastText(entry.summary);
+      }
+    },
+    [appendLog, worldbooks]
+  );
 
   const handleCycleWorldbook = useCallback(() => {
-    const idx = DEFAULT_WORLDBOOKS.findIndex((w) => w.id === activeWorldbookId);
-    const next =
-      DEFAULT_WORLDBOOKS[(idx + 1) % DEFAULT_WORLDBOOKS.length] ||
-      DEFAULT_WORLDBOOKS[0]!;
+    const idx = worldbooks.findIndex((w) => w.id === activeWorldbookId);
+    const next = worldbooks[(idx + 1) % worldbooks.length] || worldbooks[0]!;
     handleSelectWorldbook(next.id);
-  }, [activeWorldbookId, handleSelectWorldbook]);
+  }, [activeWorldbookId, handleSelectWorldbook, worldbooks]);
+
+  const handleAddWorldbookEntry = useCallback(
+    (titleZh: string, summary: string) => {
+      const id = `custom-${Date.now()}`;
+      const newEntry: WorldbookEntry = {
+        id,
+        titleZh,
+        titleEn: 'Custom Lore',
+        summary,
+        tags: ['核心设定', '地理'],
+        coverTone: 'slate',
+      };
+      setWorldbooks((prev) => [...prev, newEntry]);
+      setActiveWorldbookId(id);
+      appendLog(`[BOOK] 新增词条 -> ${titleZh}`);
+    },
+    [appendLog]
+  );
 
   const handleBrandTap = useCallback(() => {
-    setMobileTab('view');
+    setActiveSection('view');
     setSidebarCollapsed(false);
     setToastDice(null);
     setToastTitle('Mimiko v0.1.0');
@@ -397,8 +534,46 @@ export function MimikoApp({
     setSidebarCollapsed((prev) => !prev);
   }, []);
 
+  const applyFeedMode = useCallback(
+    (next: VideoFeedMode) => {
+      'background only';
+      feedModeRef.current = next;
+      setFeedMode(next);
+      appendLog(`[CAM] 切换视频源 -> ${next.toUpperCase()}`);
+
+      if (next === 'webcam') {
+        const hasBridge = callNativeBridge(
+          'camera.toggle',
+          { enabled: true },
+          (res: unknown) => {
+            const info = res as
+              | { active?: boolean; message?: string }
+              | undefined;
+            setWebcamStatus(
+              info?.message ||
+                (info?.active
+                  ? '本地摄像头预览已开启（点击切换回仿真视角）'
+                  : '当前环境无可用摄像头，点击切换回仿真视角')
+            );
+          }
+        );
+        setWebcamStatus(
+          hasBridge
+            ? '正在请求本地摄像头插槽...'
+            : '当前宿主暂未挂载本地摄像头桥接，点击返回仿真视角'
+        );
+      } else if (next === 'artwork') {
+        callNativeBridge('camera.toggle', { enabled: false }, () => {});
+        setWebcamStatus('');
+      } else {
+        callNativeBridge('camera.toggle', { enabled: false }, () => {});
+        setWebcamStatus('Phase 4 将接入 Mini-01 低延迟 WebRTC / MJPEG 视频流');
+      }
+    },
+    [appendLog]
+  );
+
   const handleToggleFeedMode = useCallback(() => {
-    'background only';
     const current = feedModeRef.current;
     const next: VideoFeedMode =
       current === 'artwork'
@@ -406,41 +581,16 @@ export function MimikoApp({
         : current === 'webcam'
           ? 'stream'
           : 'artwork';
-    feedModeRef.current = next;
-    setFeedMode(next);
-
-    if (next === 'webcam') {
-      const hasBridge = callNativeBridge(
-        'camera.toggle',
-        { enabled: true },
-        (res: unknown) => {
-          const info = res as { active?: boolean; message?: string } | undefined;
-          setWebcamStatus(
-            info?.message ||
-              (info?.active
-                ? '本地摄像头预览已开启（点击切换回仿真视角）'
-                : '当前环境无可用摄像头，点击切换回仿真视角')
-          );
-        }
-      );
-      setWebcamStatus(
-        hasBridge
-          ? '正在请求本地摄像头插槽...'
-          : '当前宿主暂未挂载本地摄像头桥接，点击返回仿真视角'
-      );
-    } else if (next === 'artwork') {
-      callNativeBridge('camera.toggle', { enabled: false }, () => {});
-      setWebcamStatus('');
-    } else {
-      callNativeBridge('camera.toggle', { enabled: false }, () => {});
-      setWebcamStatus('Phase 4 将接入 Mini-01 低延迟 WebRTC / MJPEG 视频流');
-    }
-  }, []);
+    applyFeedMode(next);
+  }, [applyFeedMode]);
 
   const handleDismissToast = useCallback(() => {
     setToastText(null);
     setToastDice(null);
   }, []);
+
+  const mobileLayoutTab =
+    activeSection === 'device' ? 'view' : activeSection;
 
   const stage = useMemo(
     () =>
@@ -448,19 +598,20 @@ export function MimikoApp({
         width: viewport.width,
         height: viewport.height,
         sidebarCollapsed,
-        mobileTab,
+        mobileTab: mobileLayoutTab,
       }),
-    [viewport.width, viewport.height, sidebarCollapsed, mobileTab]
+    [viewport.width, viewport.height, sidebarCollapsed, mobileLayoutTab]
   );
 
   const isMobileRegime = stage.tabletToMobile > 0.6;
-  const detailedPersonas = isMobileRegime && mobileTab === 'personas';
-  const detailedWorldbooks = isMobileRegime && mobileTab === 'worldbooks';
   const isDesktopCorner = stage.desktopToTablet < 0.85;
   const cmdPlaceholder =
     stage.desktopToTablet < 0.5
       ? '输入指令或语音对话... [按回车发送]'
       : '输入或语音指令对话...';
+
+  const mobileDrawerTop = stage.boxes.pov.top + stage.boxes.pov.height + 6;
+  const mobileDrawerBottom = viewport.height - stage.boxes.cmd.top + 6;
 
   return (
     <view className="mmk-root" bindlayoutchange={handleLayoutChange}>
@@ -472,7 +623,9 @@ export function MimikoApp({
             opacity: Number(stage.tabletToMobile.toFixed(2)),
             pointerEvents: stage.tabletToMobile > 0.5 ? 'auto' : 'none',
           }}
-          bindtap={handleToggleLive}
+          bindtap={() =>
+            setActiveSection((prev) => (prev === 'device' ? 'view' : 'device'))
+          }
         >
           <view className="mmk-mobile-status-left">
             <view
@@ -500,6 +653,7 @@ export function MimikoApp({
             feedMode={feedMode}
             viewportWidth={viewport.width}
             mobileProgress={stage.tabletToMobile}
+            sidebarCollapsed={sidebarCollapsed}
             webcamStatus={webcamStatus}
             cameraZoom={cameraZoom}
             hopOffset={hopOffset}
@@ -509,7 +663,9 @@ export function MimikoApp({
             toastDice={toastDice}
             onToggleLive={handleToggleLive}
             onToggleFeedMode={handleToggleFeedMode}
+            onResetCamera={handleResetCamera}
             onToggleSidebar={handleToggleSidebar}
+            onRerollDice={handleRerollDice}
             onDismissToast={handleDismissToast}
           />
         </view>
@@ -522,11 +678,9 @@ export function MimikoApp({
             width={stage.boxes.nav.width}
             height={stage.boxes.nav.height}
             mobileProgress={stage.tabletToMobile}
-            sidebarCollapsed={sidebarCollapsed}
-            activeTab={mobileTab}
-            onSelectTab={setMobileTab}
+            activeSection={activeSection}
+            onSelectSection={setActiveSection}
             onBrandTap={handleBrandTap}
-            onToggleSidebar={handleToggleSidebar}
             onCyclePersona={handleCyclePersona}
           />
         </view>
@@ -544,7 +698,7 @@ export function MimikoApp({
             activeAction={activeAction}
             panelWidth={stage.boxes.ctrl.width}
             touchProgress={stage.touchProgress}
-            focused={mobileTab === 'control'}
+            focused={activeSection === 'control'}
             isListening={isListening}
             onAction={handleAction}
             onRollD20={handleRollD20}
@@ -565,10 +719,9 @@ export function MimikoApp({
             panelWidth={stage.boxes.personas.width}
             panelHeight={stage.boxes.personas.height}
             horizontalProgress={stage.horizontalCardsProgress}
-            detailed={detailedPersonas}
-            focused={mobileTab === 'personas'}
+            focused={activeSection === 'personas'}
             onSelectPersona={handleSelectPersona}
-            onCyclePersona={handleCyclePersona}
+            onOpenStudio={() => setActiveSection('personas')}
           />
         </view>
 
@@ -577,15 +730,15 @@ export function MimikoApp({
           style={boxToStyle(stage.boxes.worldbooks)}
         >
           <WorldbookDeck
-            entries={DEFAULT_WORLDBOOKS}
+            entries={worldbooks}
             activeId={activeWorldbookId}
             panelWidth={stage.boxes.worldbooks.width}
             panelHeight={stage.boxes.worldbooks.height}
             horizontalProgress={stage.horizontalCardsProgress}
-            detailed={detailedWorldbooks}
-            focused={mobileTab === 'worldbooks'}
+            focused={activeSection === 'worldbooks'}
             onSelectEntry={handleSelectWorldbook}
             onCycleEntry={handleCycleWorldbook}
+            onOpenGrimoire={() => setActiveSection('worldbooks')}
           />
         </view>
 
@@ -598,6 +751,38 @@ export function MimikoApp({
             onSubmitPrompt={handleSubmitPrompt}
           />
         </view>
+
+        {/* Functional Workspace Studio Views (Control / Personas / Worldbooks / Device) */}
+        <WorkspaceDrawer
+          activeSection={activeSection}
+          isMobile={isMobileRegime}
+          topOffset={mobileDrawerTop}
+          bottomOffset={mobileDrawerBottom}
+          telemetry={telemetry}
+          feedMode={feedMode}
+          gridPos={gridPos}
+          personas={personas}
+          activePersonaId={activePersonaId}
+          worldbooks={worldbooks}
+          activeWorldbookId={activeWorldbookId}
+          diceHistory={diceHistory}
+          commandLogs={commandLogs}
+          onClose={() => setActiveSection('view')}
+          onRollDie={handleRollDie}
+          onMoveToGrid={handleMoveToGrid}
+          onChangeSpeed={handleSpeedChange}
+          onChangePitch={handlePitchChange}
+          onResetCamera={handleResetCamera}
+          onSelectPersona={handleSelectPersona}
+          onUpdatePersonaVoice={handleUpdatePersonaVoice}
+          onUpdatePersonaPrompt={handleUpdatePersonaPrompt}
+          onAddPersonaPreset={handleAddPersonaPreset}
+          onBoostAffinity={handleInteract}
+          onSelectWorldbook={handleSelectWorldbook}
+          onAddWorldbookEntry={handleAddWorldbookEntry}
+          onToggleLive={handleToggleLive}
+          onSelectFeedMode={applyFeedMode}
+        />
       </view>
     </view>
   );

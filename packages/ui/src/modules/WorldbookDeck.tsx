@@ -1,5 +1,6 @@
 import { clampFloat, lerp } from '@mimiko/core';
 import type { WorldbookEntry } from '@mimiko/core';
+import { sfIcons } from '../icons/sfIcons';
 
 export interface WorldbookDeckProps {
   entries: WorldbookEntry[];
@@ -7,10 +8,10 @@ export interface WorldbookDeckProps {
   panelWidth: number;
   panelHeight: number;
   horizontalProgress: number;
-  detailed?: boolean;
   focused?: boolean;
   onSelectEntry: (entryId: string) => void;
   onCycleEntry: () => void;
+  onOpenGrimoire: () => void;
 }
 
 const RANK_WIDE_BG: Record<number, string> = {
@@ -20,30 +21,31 @@ const RANK_WIDE_BG: Record<number, string> = {
   3: '#e1d4bc',
 };
 
+const ROMAN = ['I', 'II', 'III', 'IV'];
+
 export function WorldbookDeck({
   entries,
   activeId,
   panelWidth,
   panelHeight,
   horizontalProgress,
-  detailed = false,
   focused = false,
   onSelectEntry,
   onCycleEntry,
+  onOpenGrimoire,
 }: WorldbookDeckProps) {
+  const deck = entries.slice(0, 4);
   const activeIdx = Math.max(
     0,
-    entries.findIndex((e) => e.id === activeId)
+    deck.findIndex((e) => e.id === activeId)
   );
-  const activeEntry = entries[activeIdx] || entries[0];
   const v = clampFloat(horizontalProgress, 0, 1);
   const isMobileMode = v >= 0.5;
 
   const padX = isMobileMode ? 10 : 12;
   const padY = isMobileMode ? 8 : 11;
   const innerW = Math.max(150, panelWidth - padX * 2);
-  const footerH = detailed ? 74 : 0;
-  const stageH = Math.max(46, panelHeight - padY * 2 - 26 - footerH);
+  const stageH = Math.max(46, panelHeight - padY * 2 - 26);
 
   // Tucked pocket 3-card fan geometry on Wide (explicit left/top for clay_macos)
   const fanW = clampFloat(Math.round(innerW * 0.5), 96, 122);
@@ -55,8 +57,7 @@ export function WorldbookDeck({
   const rowGap = 6;
   const rowW = Math.max(
     64,
-    (innerW - rowGap * Math.max(0, entries.length - 1)) /
-      Math.max(1, entries.length)
+    (innerW - rowGap * Math.max(0, deck.length - 1)) / Math.max(1, deck.length)
   );
   const rowH = clampFloat(stageH - 2, 46, 62);
   const rowTop = (stageH - rowH) / 2;
@@ -88,17 +89,21 @@ export function WorldbookDeck({
     >
       <view className="mmk-panel-header-flat">
         <text className="mmk-panel-title">{headerTitle}</text>
-        <view className="mmk-worldbook-circle-btn" bindtap={onCycleEntry} />
+        <view
+          className="mmk-worldbook-circle-btn"
+          data-testid="worldbook-open-grimoire"
+          bindtap={onOpenGrimoire}
+        />
       </view>
 
       <view
         className="mmk-deck-stage"
         style={{ height: `${stageH.toFixed(1)}px` }}
       >
-        {entries.map((entry, idx) => {
+        {deck.map((entry, idx) => {
           const isActive = entry.id === activeId;
           const rank =
-            (idx - activeIdx - 1 + entries.length) % Math.max(1, entries.length);
+            (idx - activeIdx - 1 + deck.length) % Math.max(1, deck.length);
           const widePose = widePoses[rank] || widePoses[3]!;
 
           const rowLeft = idx * (rowW + rowGap);
@@ -109,7 +114,6 @@ export function WorldbookDeck({
           const deg = lerp(widePose.deg, 0, v);
           const opacity = lerp(widePose.opacity, 1, v);
 
-          // Wide uses iconic warm parchment on active front book; Mobile uses uniform dark matte
           const useLightInk = !isMobileMode && rank === 3;
           const bgColor = isMobileMode
             ? isActive
@@ -133,7 +137,10 @@ export function WorldbookDeck({
                 top: `${top.toFixed(1)}px`,
                 width: `${width.toFixed(1)}px`,
                 height: `${height.toFixed(1)}px`,
-                padding: isMobileMode ? '7px 8px' : '11px 11px',
+                paddingLeft: isMobileMode ? '8px' : '15px',
+                paddingRight: isMobileMode ? '7px' : '10px',
+                paddingTop: isMobileMode ? '7px' : '10px',
+                paddingBottom: isMobileMode ? '6px' : '10px',
                 backgroundColor: bgColor,
                 borderColor,
                 opacity: Number(opacity.toFixed(2)),
@@ -149,7 +156,30 @@ export function WorldbookDeck({
                 }
               }}
             >
+              {/* Left book spine crease */}
+              {!isMobileMode ? (
+                <view
+                  className="mmk-book-spine"
+                  style={{
+                    backgroundColor: useLightInk
+                      ? 'rgba(42, 36, 29, 0.16)'
+                      : 'rgba(232, 222, 200, 0.14)',
+                  }}
+                />
+              ) : null}
+
               <view>
+                {!isMobileMode ? (
+                  <text
+                    className={
+                      useLightInk
+                        ? 'mmk-book-codex-dark'
+                        : 'mmk-book-codex-light'
+                    }
+                  >
+                    {`CODEX ${ROMAN[idx] || idx + 1}`}
+                  </text>
+                ) : null}
                 <text
                   className={
                     useLightInk ? 'mmk-book-title-dark' : 'mmk-book-title-light'
@@ -168,33 +198,30 @@ export function WorldbookDeck({
                   className={
                     useLightInk ? 'mmk-book-en-dark' : 'mmk-book-en-light'
                   }
-                  style={{
-                    fontSize: isMobileMode ? '8px' : '9px',
-                  }}
+                  style={{ fontSize: isMobileMode ? '8px' : '8.5px' }}
                 >
                   {entry.titleEn}
                 </text>
               </view>
+
               {!isMobileMode ? (
-                <view
-                  className={
-                    useLightInk ? 'mmk-book-line-dark' : 'mmk-book-line-light'
-                  }
-                />
+                <view className="mmk-book-footer">
+                  <view
+                    className={
+                      useLightInk ? 'mmk-book-line-dark' : 'mmk-book-line-light'
+                    }
+                  />
+                  <image
+                    className="mmk-book-crest"
+                    src={useLightInk ? sfIcons.codexDark : sfIcons.codexLight}
+                    mode="aspectFit"
+                  />
+                </view>
               ) : null}
             </view>
           );
         })}
       </view>
-
-      {detailed && activeEntry ? (
-        <view className="mmk-detail-box">
-          <text className="mmk-detail-meta">
-            {`标签：${activeEntry.tags.join(' · ')}`}
-          </text>
-          <text className="mmk-detail-text">{activeEntry.summary}</text>
-        </view>
-      ) : null}
     </view>
   );
 }

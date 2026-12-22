@@ -7,8 +7,19 @@ function nextId(prefix: string): string {
   return `${prefix}-${Date.now()}-${rollSeq}`;
 }
 
+export type PolyhedralSides = 4 | 6 | 8 | 10 | 12 | 20;
+
 export function rollD20(rng: () => number = Math.random): DiceRollResult {
   return rollFormula('1d20', rng);
+}
+
+export function rollPolyhedral(
+  sides: PolyhedralSides,
+  modifier = 0,
+  rng: () => number = Math.random
+): DiceRollResult {
+  const modPart = modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
+  return rollFormula(`1d${sides}${modPart}`, rng);
 }
 
 /**
