@@ -23,6 +23,7 @@ export interface StageLayoutResult {
   desktopToTablet: number;
   tabletToMobile: number;
   horizontalCardsProgress: number;
+  touchProgress: number;
   quickPromptProgress: number;
   boxes: {
     nav: StageBox;
@@ -65,75 +66,78 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   const u = smoothstep(1120, 920, W);
   const uRise = smoothstep(1120, 1025, W);
   const uWiden = smoothstep(1025, 920, W);
-  const quickPromptProgress = 1 - uRise;
+  const quickPromptProgress = 0;
 
   // Orthogonal 3-band choreography between Tablet (840px) and Mobile (480px):
-  // v1: tuck nav to bottom-left corner pill; compact left column & trim right column above cmd
-  // v2: expand nav/cmd across bottom; glide left lane to x=10; compact right column to lower-right Y-band
+  // v1: tuck nav to bottom-left pill; compact left column & trim right column above cmd
+  // v2: expand nav/cmd across bottom; glide left lane to x=10; compact right column to lower-right
   // v3: all 6 cards occupy strictly disjoint Y-rows; expand horizontally to full width
   const v1 = smoothstep(840, 720, W);
   const v2 = smoothstep(720, 600, W);
   const v3 = smoothstep(600, 480, W);
   const tabletToMobile = smoothstep(840, 480, W);
+  const touchProgress = smoothstep(720, 560, W);
 
   // ── Wide baseline geometry (applies identically when v1 = v2 = v3 = 0) ──
   const pad = 10;
   const gap = lerp(10, 8, u);
-  const navW = lerp(56, 48, u);
+  const navW = lerp(52, 46, u);
   const navWideTop = pad;
   const navWideH = H - pad * 2;
 
-  const sideW = lerp(270, 232, u);
-  const transSideW = lerp(sideW, 216, v1);
+  const sideW = lerp(266, 228, u);
+  const transSideW = lerp(sideW, 212, v1);
   const collapse = input.sidebarCollapsed ? 1 - v1 : 0;
   const effSideSpan = (transSideW + gap) * (1 - collapse);
 
   const innerH = H - pad * 2;
-  const personasH_W = Math.round((innerH - gap) * 0.52);
+  const personasH_W = Math.round((innerH - gap) * 0.56);
   const worldbooksH_W = innerH - personasH_W - gap;
 
   const centerLeft = pad + navW + gap;
   const centerW_Wide = Math.max(260, W - pad - centerLeft - effSideSpan);
 
-  const ctrlH_W = 192;
-  const ctrlW_Desktop = clampFloat(Math.round(centerW_Wide * 0.35), 256, 316);
-  const ctrlLeft_Desktop = centerLeft + centerW_Wide - 14 - ctrlW_Desktop;
-  const ctrlTop_Desktop = H - pad - 14 - ctrlH_W;
+  // Flush bottom-right corner cutout on Desktop; docked full-width beneath POV on Tablet
+  const ctrlH_W = 188;
+  const ctrlW_Desktop = clampFloat(Math.round(centerW_Wide * 0.37), 276, 336);
+  const ctrlLeft_Desktop = centerLeft + centerW_Wide - ctrlW_Desktop;
+  const ctrlTop_Desktop = H - pad - ctrlH_W;
   const ctrlTop_Tablet = H - pad - ctrlH_W;
   const ctrlWideTop = lerp(ctrlTop_Desktop, ctrlTop_Tablet, u);
   const ctrlWideLeft = lerp(ctrlLeft_Desktop, centerLeft, uWiden);
   const ctrlWideW = lerp(ctrlW_Desktop, centerW_Wide, uWiden);
-  const ctrlWideRadius = lerp(14, 18, u);
+  const ctrlWideRadius = lerp(18, 18, u);
 
   const povH_Desktop = H - pad * 2;
   const povH_Tablet = Math.max(180, H - pad * 2 - ctrlH_W - gap);
   const povH_W = lerp(povH_Desktop, povH_Tablet, uRise);
 
-  const cmdH_W = lerp(74, 42, uRise);
-  const cmdInset = lerp(14, 12, u);
+  const cmdH_W = 40;
+  const cmdInset = 12;
   const cmdW_Desktop = clampFloat(
-    ctrlLeft_Desktop - (centerLeft + 14) - 14,
+    ctrlLeft_Desktop - (centerLeft + cmdInset) - 16,
     220,
-    300
+    290
   );
   const cmdW_Tablet = Math.max(220, centerW_Wide - 24);
   const cmdWideLeft = centerLeft + cmdInset;
   const cmdWideTop = pad + povH_W - cmdInset - cmdH_W;
   const cmdWideW = lerp(cmdW_Desktop, cmdW_Tablet, uWiden);
 
-  // ── Mobile target Y-metrics ──────────────────────────────────────────────
+  // ── Mobile target Y-metrics (reserves topM=36 for slim top status bar) ───
   const padM = 10;
-  const topM = 8;
+  const topM = 36;
+  const bottomPadM = 6;
   const gapM = 6;
   const fullW = W - padM * 2;
 
-  const navH_M = 50;
-  const navTop_M = H - topM - navH_M;
-  const cmdH_M = 42;
+  const navH_M = 46;
+  const navTop_M = H - bottomPadM - navH_M;
+  const cmdH_M = 40;
   const cmdTop_M = navTop_M - gapM - cmdH_M;
 
-  const availH = Math.max(360, cmdTop_M - gapM - topM);
-  const tallT = smoothstep(560, 720, availH);
+  const availH = Math.max(340, cmdTop_M - gapM - topM);
+  const tallT = smoothstep(520, 690, availH);
 
   let povH_M: number;
   let ctrlH_M: number;
@@ -144,16 +148,16 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   let wbTop_M: number;
 
   if (mobileTab === 'view') {
-    ctrlH_M = Math.round(lerp(144, 156, tallT));
-    personasH_M = Math.round(lerp(92, 106, tallT));
-    wbH_M = Math.round(lerp(122, 148, tallT));
-    povH_M = Math.max(136, availH - ctrlH_M - personasH_M - wbH_M - gapM * 3);
+    ctrlH_M = Math.round(lerp(136, 148, tallT));
+    personasH_M = Math.round(lerp(82, 92, tallT));
+    wbH_M = Math.round(lerp(88, 102, tallT));
+    povH_M = Math.max(140, availH - ctrlH_M - personasH_M - wbH_M - gapM * 3);
 
     ctrlTop_M = topM + povH_M + gapM;
     personasTop_M = ctrlTop_M + ctrlH_M + gapM;
     wbTop_M = personasTop_M + personasH_M + gapM;
   } else {
-    povH_M = Math.round(lerp(168, 224, tallT));
+    povH_M = Math.round(lerp(180, 250, tallT));
     const focusTop = topM + povH_M + gapM;
     const focusH = Math.max(180, availH - povH_M - gapM);
 
@@ -171,7 +175,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   const rightLaneLeft = lerp(W - pad - transSideW, W + 16, collapse);
 
   const rightAvail_1 = Math.max(240, cmdTop_M - gapM - pad);
-  const pH_1 = Math.round((rightAvail_1 - gap) * 0.52);
+  const pH_1 = Math.round((rightAvail_1 - gap) * 0.56);
   const wbH_1 = rightAvail_1 - pH_1 - gap;
   const pH_AfterV1 = lerp(personasH_W, pH_1, v1);
   const wbTop_1 = pad + pH_AfterV1 + gap;
@@ -182,7 +186,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
     top: lerp(navWideTop, navTop_M, v1),
     width: lerp(navW, fullW, v2),
     height: lerp(navWideH, navH_M, v1),
-    borderRadius: lerp(18, 16, v1),
+    borderRadius: lerp(24, 14, v1),
     opacity: 1,
     zIndex: 7,
   };
@@ -230,7 +234,12 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
     height: lerp(pH_AfterV1, personasH_M, v2),
     borderRadius: lerp(18, 16, v2),
     opacity: lerp(1 - collapse, pMobOpacity, v3),
-    zIndex: mobileTab === 'personas' && v3 >= 0.5 ? 5 : pMobOpacity === 0 && v3 >= 0.5 ? 0 : 4,
+    zIndex:
+      mobileTab === 'personas' && v3 >= 0.5
+        ? 5
+        : pMobOpacity === 0 && v3 >= 0.5
+          ? 0
+          : 4,
   };
 
   const wbMobOpacity =
@@ -242,7 +251,12 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
     height: lerp(lerp(worldbooksH_W, wbH_1, v1), wbH_M, v2),
     borderRadius: lerp(18, 16, v2),
     opacity: lerp(1 - collapse, wbMobOpacity, v3),
-    zIndex: mobileTab === 'worldbooks' && v3 >= 0.5 ? 5 : wbMobOpacity === 0 && v3 >= 0.5 ? 0 : 4,
+    zIndex:
+      mobileTab === 'worldbooks' && v3 >= 0.5
+        ? 5
+        : wbMobOpacity === 0 && v3 >= 0.5
+          ? 0
+          : 4,
   };
 
   return {
@@ -251,6 +265,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
     desktopToTablet: u,
     tabletToMobile,
     horizontalCardsProgress: v2,
+    touchProgress,
     quickPromptProgress,
     boxes: {
       nav,

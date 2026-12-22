@@ -21,14 +21,9 @@ export interface POVViewportProps {
   toastTitle?: string;
   onToggleLive: () => void;
   onToggleFeedMode: () => void;
+  onToggleSidebar: () => void;
   onDismissToast: () => void;
 }
-
-const FEED_MODE_LABEL: Record<VideoFeedMode, string> = {
-  artwork: '主观 POV',
-  webcam: '本地镜头',
-  stream: '硬件流占位',
-};
 
 export function POVViewport({
   telemetry,
@@ -38,14 +33,18 @@ export function POVViewport({
   webcamStatus,
   cameraZoom = 1,
   hopOffset = 0,
-  gridCoord = 'D5',
   toastText,
   toastDice,
   toastTitle,
   onToggleLive,
   onToggleFeedMode,
+  onToggleSidebar,
   onDismissToast,
 }: POVViewportProps) {
+  const m = clampFloat(mobileProgress, 0, 1);
+  const wideHudOpacity = clampFloat(1 - m * 1.4, 0, 1);
+  const mobileHudOpacity = clampFloat((m - 0.3) * 1.45, 0, 1);
+
   const showToast = Boolean(toastText || toastDice);
   const toastClass = [
     'mmk-toast',
@@ -54,11 +53,6 @@ export function POVViewport({
   ]
     .filter(Boolean)
     .join(' ');
-
-  const isNarrow = viewportWidth < 680;
-  const liveMeta = isNarrow
-    ? `| 格位 ${gridCoord} · ${telemetry.batteryPercent}%`
-    : `| ${telemetry.cameraLabel} · 格位 ${gridCoord} · ${telemetry.resolution} | 电量 ${telemetry.batteryPercent}%`;
 
   const scale = 1.16 * clampFloat(cameraZoom, 1.0, 1.24);
   const tx = clampFloat(-telemetry.yawAngle * 0.22, -28, 28);
@@ -69,6 +63,7 @@ export function POVViewport({
 
   const toastMaxW =
     viewportWidth < 640 ? `${Math.max(220, viewportWidth - 48)}px` : '340px';
+  const toastTop = m > 0.5 ? '14px' : '48px';
 
   return (
     <view className="mmk-pov-stage">
@@ -91,17 +86,14 @@ export function POVViewport({
         </view>
       ) : null}
 
+      {/* Wide Desktop/Tablet: clean top-left LIVE pill only */}
       <view
-        className="mmk-reticle"
+        className="mmk-hud-top"
         style={{
-          opacity: Number((0.18 + 0.72 * clampFloat(mobileProgress, 0, 1)).toFixed(2)),
-          pointerEvents: 'none',
+          opacity: Number(wideHudOpacity.toFixed(2)),
+          pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
         }}
       >
-        <view className="mmk-reticle-dot" />
-      </view>
-
-      <view className="mmk-hud-top">
         <view className="mmk-live-pill" bindtap={onToggleLive}>
           <view
             className={
@@ -113,20 +105,66 @@ export function POVViewport({
           <text className="mmk-live-text">
             {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId}`}
           </text>
-          <text className="mmk-live-meta">{liveMeta}</text>
-        </view>
-        <view className="mmk-mode-chip" bindtap={onToggleFeedMode}>
-          <text className="mmk-mode-chip-text">
-            {FEED_MODE_LABEL[feedMode]}
+          <text className="mmk-live-meta">
+            {`| ${telemetry.cameraLabel} · ${telemetry.resolution} | 电量 ${telemetry.batteryPercent}%`}
           </text>
         </view>
+      </view>
+
+      {/* Signature left-edge semicircular camera-grip cutout on Wide */}
+      <view
+        className="mmk-pov-left-notch"
+        style={{
+          opacity: Number(wideHudOpacity.toFixed(2)),
+          pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
+        }}
+        bindtap={onToggleSidebar}
+      >
+        <view className="mmk-pov-left-notch-knob" />
+      </view>
+
+      {/* Mobile crosshair reticle with 4 inward ticks */}
+      <view
+        className="mmk-reticle"
+        style={{
+          opacity: Number(mobileHudOpacity.toFixed(2)),
+          pointerEvents: 'none',
+        }}
+      >
+        <view className="mmk-reticle-tick mmk-reticle-tick-top" />
+        <view className="mmk-reticle-tick mmk-reticle-tick-right" />
+        <view className="mmk-reticle-tick mmk-reticle-tick-bottom" />
+        <view className="mmk-reticle-tick mmk-reticle-tick-left" />
+        <view className="mmk-reticle-dot" />
+      </view>
+
+      {/* Mobile top-right expand icon & bottom-left lens icon */}
+      <view
+        className="mmk-pov-icon-btn mmk-pov-icon-tr"
+        style={{
+          opacity: Number(mobileHudOpacity.toFixed(2)),
+          pointerEvents: mobileHudOpacity < 0.25 ? 'none' : 'auto',
+        }}
+        bindtap={onToggleFeedMode}
+      >
+        <text className="mmk-pov-icon-glyph">⛶</text>
+      </view>
+      <view
+        className="mmk-pov-icon-btn mmk-pov-icon-bl"
+        style={{
+          opacity: Number(mobileHudOpacity.toFixed(2)),
+          pointerEvents: mobileHudOpacity < 0.25 ? 'none' : 'auto',
+        }}
+        bindtap={onToggleFeedMode}
+      >
+        <text className="mmk-pov-icon-glyph">◎</text>
       </view>
 
       {showToast ? (
         <view
           className={toastClass}
           style={{
-            top: '48px',
+            top: toastTop,
             left: '12px',
             maxWidth: toastMaxW,
           }}

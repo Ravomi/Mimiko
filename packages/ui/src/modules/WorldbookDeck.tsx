@@ -13,11 +13,11 @@ export interface WorldbookDeckProps {
   onCycleEntry: () => void;
 }
 
-const TONE_CLASS: Record<WorldbookEntry['coverTone'], string> = {
-  parchment: 'mmk-book-parchment',
-  moss: 'mmk-book-moss',
-  slate: 'mmk-book-slate',
-  clay: 'mmk-book-clay',
+const RANK_WIDE_BG: Record<number, string> = {
+  0: '#353a31',
+  1: '#3d4537',
+  2: '#55493f',
+  3: '#e1d4bc',
 };
 
 export function WorldbookDeck({
@@ -36,88 +36,110 @@ export function WorldbookDeck({
     entries.findIndex((e) => e.id === activeId)
   );
   const activeEntry = entries[activeIdx] || entries[0];
-  const countLabel = `${activeIdx + 1}/${entries.length} ↻`;
   const v = clampFloat(horizontalProgress, 0, 1);
+  const isMobileMode = v >= 0.5;
 
-  const innerW = Math.max(160, panelWidth - 24);
-  const footerH = detailed ? 74 : 38;
-  const stageH = Math.max(54, panelHeight - 24 - 28 - footerH);
+  const padX = isMobileMode ? 10 : 12;
+  const padY = isMobileMode ? 8 : 11;
+  const innerW = Math.max(150, panelWidth - padX * 2);
+  const footerH = detailed ? 74 : 0;
+  const stageH = Math.max(46, panelHeight - padY * 2 - 26 - footerH);
 
-  // Explicit pixel geometry prevents native Lynx clay_macos top-left offset.
-  const fanW = clampFloat(Math.round(innerW * 0.45), 88, 112);
-  const fanH = clampFloat(Math.round(stageH * 0.84), 84, 128);
+  // Tucked pocket 3-card fan geometry on Wide (explicit left/top for clay_macos)
+  const fanW = clampFloat(Math.round(innerW * 0.5), 96, 122);
+  const fanH = clampFloat(Math.round(stageH * 0.96), 112, 168);
   const centerX = (innerW - fanW) / 2;
-  const centerY = (stageH - fanH) / 2;
-  const spreadX = clampFloat((innerW - fanW) * 0.36, 16, 36);
+  const pocketTop = stageH - fanH + 22;
+  const spreadX = clampFloat((innerW - fanW) * 0.42, 20, 44);
 
   const rowGap = 6;
   const rowW = Math.max(
     64,
-    (innerW - rowGap * Math.max(0, entries.length - 1)) / Math.max(1, entries.length)
+    (innerW - rowGap * Math.max(0, entries.length - 1)) /
+      Math.max(1, entries.length)
   );
-  const rowH = clampFloat(stageH - 4, 52, 84);
+  const rowH = clampFloat(stageH - 2, 46, 62);
   const rowTop = (stageH - rowH) / 2;
 
-  const headerTitle =
-    panelWidth < 250 ? '世界书 / Worldbooks' : '世界观参考 / Worldbooks';
+  const headerTitle = isMobileMode
+    ? '世界书 / Worldbooks'
+    : '世界观参考 / Worldbooks';
+
+  const widePoses = [
+    { left: centerX - spreadX * 1.25, top: pocketTop + 26, deg: -32, opacity: 0 },
+    { left: centerX - spreadX * 1.05, top: pocketTop + 16, deg: -22, opacity: 1 },
+    { left: centerX - spreadX * 0.14, top: pocketTop + 6, deg: -8, opacity: 1 },
+    { left: centerX + spreadX * 0.85, top: pocketTop - 4, deg: 8, opacity: 1 },
+  ];
 
   return (
     <view
       className={
-        focused ? 'mmk-card-fill mmk-panel-focused' : 'mmk-card-fill'
+        focused
+          ? 'mmk-card-fill mmk-worldbooks-card mmk-panel-focused'
+          : 'mmk-card-fill mmk-worldbooks-card'
       }
+      style={{
+        paddingLeft: `${padX}px`,
+        paddingRight: `${padX}px`,
+        paddingTop: `${padY}px`,
+        paddingBottom: `${padY}px`,
+      }}
     >
-      <view className="mmk-panel-header">
+      <view className="mmk-panel-header-flat">
         <text className="mmk-panel-title">{headerTitle}</text>
-        <view className="mmk-cycle-pill" bindtap={onCycleEntry}>
-          <text className="mmk-cycle-pill-text">{countLabel}</text>
-        </view>
+        <view className="mmk-worldbook-circle-btn" bindtap={onCycleEntry} />
       </view>
 
-      <view className="mmk-deck-stage" style={{ height: `${stageH.toFixed(1)}px` }}>
+      <view
+        className="mmk-deck-stage"
+        style={{ height: `${stageH.toFixed(1)}px` }}
+      >
         {entries.map((entry, idx) => {
-          const isLight = entry.coverTone === 'parchment';
           const isActive = entry.id === activeId;
           const rank =
             (idx - activeIdx - 1 + entries.length) % Math.max(1, entries.length);
-          const s =
-            entries.length > 1
-              ? (rank - (entries.length - 1) / 2) / ((entries.length - 1) / 2)
-              : 0;
-
-          const fanLeft = centerX + s * spreadX;
-          const fanTop =
-            centerY + Math.abs(s) * 5 - (rank === entries.length - 1 ? 3 : 0);
-          const fanDeg = s * 10;
+          const widePose = widePoses[rank] || widePoses[3]!;
 
           const rowLeft = idx * (rowW + rowGap);
-          const left = lerp(fanLeft, rowLeft, v);
-          const top = lerp(fanTop, rowTop, v);
+          const left = lerp(widePose.left, rowLeft, v);
+          const top = lerp(widePose.top, rowTop, v);
           const width = lerp(fanW, rowW, v);
           const height = lerp(fanH, rowH, v);
-          const deg = lerp(fanDeg, 0, v);
-          const tagOpacity = height < 84 ? 0 : clampFloat(1 - v * 1.4, 0, 1);
+          const deg = lerp(widePose.deg, 0, v);
+          const opacity = lerp(widePose.opacity, 1, v);
 
-          const cardClass = [
-            'mmk-book-card',
-            TONE_CLASS[entry.coverTone],
-            isActive && v > 0.4 ? 'mmk-book-card-active' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
+          // Wide uses iconic warm parchment on active front book; Mobile uses uniform dark matte
+          const useLightInk = !isMobileMode && rank === 3;
+          const bgColor = isMobileMode
+            ? isActive
+              ? '#312f28'
+              : '#27241f'
+            : RANK_WIDE_BG[rank] || '#3d4537';
+          const borderColor = isMobileMode
+            ? isActive
+              ? 'rgba(117, 139, 92, 0.72)'
+              : 'rgba(232, 222, 200, 0.1)'
+            : useLightInk
+              ? 'rgba(42, 36, 29, 0.18)'
+              : 'rgba(232, 222, 200, 0.16)';
 
           return (
             <view
               key={entry.id}
-              className={cardClass}
+              className="mmk-book-card"
               style={{
                 left: `${left.toFixed(1)}px`,
                 top: `${top.toFixed(1)}px`,
                 width: `${width.toFixed(1)}px`,
                 height: `${height.toFixed(1)}px`,
-                padding: `${lerp(10, 7, v).toFixed(1)}px`,
+                padding: isMobileMode ? '7px 8px' : '11px 11px',
+                backgroundColor: bgColor,
+                borderColor,
+                opacity: Number(opacity.toFixed(2)),
                 transform: `rotate(${deg.toFixed(1)}deg)`,
                 zIndex: rank + 1,
+                pointerEvents: opacity < 0.1 ? 'none' : 'auto',
               }}
               bindtap={() => {
                 if (v < 0.5 && isActive) {
@@ -130,56 +152,48 @@ export function WorldbookDeck({
               <view>
                 <text
                   className={
-                    isLight ? 'mmk-book-title-dark' : 'mmk-book-title-light'
+                    useLightInk ? 'mmk-book-title-dark' : 'mmk-book-title-light'
                   }
                   style={{
-                    fontSize: `${lerp(12.5, 10.5, v).toFixed(1)}px`,
+                    fontSize: isMobileMode
+                      ? '10.5px'
+                      : rank === 3
+                        ? '13px'
+                        : '11.5px',
                   }}
                 >
                   {entry.titleZh}
                 </text>
                 <text
                   className={
-                    isLight ? 'mmk-book-en-dark' : 'mmk-book-en-light'
+                    useLightInk ? 'mmk-book-en-dark' : 'mmk-book-en-light'
                   }
+                  style={{
+                    fontSize: isMobileMode ? '8px' : '9px',
+                  }}
                 >
                   {entry.titleEn}
                 </text>
+              </view>
+              {!isMobileMode ? (
                 <view
                   className={
-                    isLight ? 'mmk-book-line-dark' : 'mmk-book-line-light'
+                    useLightInk ? 'mmk-book-line-dark' : 'mmk-book-line-light'
                   }
-                  style={{
-                    opacity: Number(tagOpacity.toFixed(2)),
-                    height: tagOpacity > 0.05 ? '2px' : '0px',
-                    marginTop: tagOpacity > 0.05 ? '5px' : '0px',
-                  }}
                 />
-              </view>
-              <text
-                className={isLight ? 'mmk-book-en-dark' : 'mmk-book-en-light'}
-                style={{
-                  opacity: Number(tagOpacity.toFixed(2)),
-                }}
-              >
-                {entry.tags.slice(0, 2).join(' · ')}
-              </text>
+              ) : null}
             </view>
           );
         })}
       </view>
 
-      {activeEntry ? (
-        detailed ? (
-          <view className="mmk-detail-box">
-            <text className="mmk-detail-meta">
-              {`标签：${activeEntry.tags.join(' · ')}`}
-            </text>
-            <text className="mmk-detail-text">{activeEntry.summary}</text>
-          </view>
-        ) : (
-          <text className="mmk-book-summary">{activeEntry.summary}</text>
-        )
+      {detailed && activeEntry ? (
+        <view className="mmk-detail-box">
+          <text className="mmk-detail-meta">
+            {`标签：${activeEntry.tags.join(' · ')}`}
+          </text>
+          <text className="mmk-detail-text">{activeEntry.summary}</text>
+        </view>
       ) : null}
     </view>
   );

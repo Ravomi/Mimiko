@@ -30,7 +30,7 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     fireEvent.tap(getByText('后退'));
     expect((await findAllByText('指令：后退')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('左转'));
+    fireEvent.tap(getByText('左/'));
     expect((await findAllByText('左转 -15°')).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.tap(getByText('右转'));
@@ -47,13 +47,13 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
   });
 
   it('rolls D20 dice and dismisses toast cleanly', async () => {
-    const { getByText, findByText, queryByText } = render(
+    const { getAllByText, getByText, findByText, queryByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
       />
     );
-    fireEvent.tap(getByText('D20 骰子'));
+    fireEvent.tap(getAllByText('D20 骰子')[0]!);
     expect(await findByText('D20 检定')).toBeInTheDocument();
     fireEvent.tap(getByText('轻点关闭 ×'));
     await waitFor(() => {
@@ -69,12 +69,11 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
       />
     );
     fireEvent.tap(getByText('语音对话'));
-    expect(await findByText('聆听中...')).toBeInTheDocument();
     expect(await findByText('语音互动 · 聆听中')).toBeInTheDocument();
 
-    fireEvent.tap(getByText('聆听中...'));
-    expect(await findByText('语音对话')).toBeInTheDocument();
-    expect(await findByText(/通过语音询问当前局势/)).toBeInTheDocument();
+    fireEvent.tap(getByText('语音互动 · 聆听中'));
+    fireEvent.tap(getByText('↵'));
+    expect(await findByText(/环顾桌面战况|激励曲/)).toBeInTheDocument();
   });
 
   it('boosts active persona affinity on interact feedback', async () => {
@@ -90,23 +89,24 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect(await findByText(/契合度提升至 77%/)).toBeInTheDocument();
   });
 
-  it('cycles through all 4 worldbooks including Underdark', async () => {
+  it('cycles through all 4 worldbooks by tapping front card', async () => {
     const { getByText, findByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
       />
     );
-    fireEvent.tap(getByText('1/4 ↻'));
-    expect(await findByText('2/4 ↻')).toBeInTheDocument();
-    fireEvent.tap(getByText('2/4 ↻'));
-    expect(await findByText('3/4 ↻')).toBeInTheDocument();
-    fireEvent.tap(getByText('3/4 ↻'));
-    expect(await findByText('4/4 ↻')).toBeInTheDocument();
-    expect(await findByText('幽暗地域')).toBeInTheDocument();
+    fireEvent.tap(getByText('费伦大陆'));
+    expect(await findByText(/世界书 · 剑湾编年史/)).toBeInTheDocument();
+
+    fireEvent.tap(getByText('剑湾编年史'));
+    expect(await findByText(/世界书 · 深水城秘闻/)).toBeInTheDocument();
+
+    fireEvent.tap(getByText('深水城秘闻'));
+    expect(await findByText(/世界书 · 幽暗地域/)).toBeInTheDocument();
   });
 
-  it('switches personas and produces in-character reply for quick prompts', async () => {
+  it('switches personas and produces in-character reply via command capsule', async () => {
     const { getByText, findByText } = render(
       <MimikoApp
         hostPlatform="desktop"
@@ -116,7 +116,7 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     fireEvent.tap(getByText('长者法师'));
     expect(await findByText('人设已切换')).toBeInTheDocument();
 
-    fireEvent.tap(getByText('环顾桌面战况'));
+    fireEvent.tap(getByText('↵'));
     expect(await findByText(/奥术推演/)).toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect(await findByText(/LIVE · Mini-01/)).toBeInTheDocument();
   });
 
-  it('supports unified mobile controls, voice toggle, and expanded tab detail views', async () => {
+  it('supports mobile D-Pad, voice toggle, and expanded tab detail views', async () => {
     const { getByText, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="mobile"
@@ -141,16 +141,16 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
       />
     );
 
-    fireEvent.tap(getByText('前进'));
+    fireEvent.tap(getByText('▲'));
     expect((await findAllByText('指令：前进')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('左转'));
+    fireEvent.tap(getByText('◀'));
     expect((await findAllByText('左转 -15°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('右转'));
+    fireEvent.tap(getByText('▶'));
     expect((await findAllByText('右转 0°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('后退'));
+    fireEvent.tap(getByText('▼'));
     expect((await findAllByText('指令：后退')).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.tap(getByText('人设'));
@@ -168,15 +168,15 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     ];
 
     for (const vp of viewports) {
-      const { getByText, unmount } = render(
+      const { getByText, getAllByText, unmount } = render(
         <MimikoApp hostPlatform="desktop" initialViewport={vp} />
       );
-      expect(getByText(/LIVE · Mini-01/)).toBeInTheDocument();
-      expect(getByText('前进')).toBeInTheDocument();
+      expect(getAllByText(/Mini-01/).length).toBeGreaterThanOrEqual(1);
+      expect(getAllByText('D20 骰子').length).toBeGreaterThanOrEqual(1);
       expect(getByText('吟游诗人·贤者')).toBeInTheDocument();
       expect(getByText('费伦大陆')).toBeInTheDocument();
       expect(getByText('幽暗地域')).toBeInTheDocument();
-      expect(getByText('发送')).toBeInTheDocument();
+      expect(getByText('↵')).toBeInTheDocument();
       unmount();
     }
   });

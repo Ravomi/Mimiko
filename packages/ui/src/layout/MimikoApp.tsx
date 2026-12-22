@@ -456,10 +456,41 @@ export function MimikoApp({
   const isMobileRegime = stage.tabletToMobile > 0.6;
   const detailedPersonas = isMobileRegime && mobileTab === 'personas';
   const detailedWorldbooks = isMobileRegime && mobileTab === 'worldbooks';
+  const isDesktopCorner = stage.desktopToTablet < 0.85;
+  const cmdPlaceholder =
+    stage.desktopToTablet < 0.5
+      ? '输入指令或语音对话... [按回车发送]'
+      : '输入或语音指令对话...';
 
   return (
     <view className="mmk-root" bindlayoutchange={handleLayoutChange}>
       <view className="mmk-stage">
+        {/* Mobile slim top status bar above the POV photo */}
+        <view
+          className="mmk-mobile-status-strip"
+          style={{
+            opacity: Number(stage.tabletToMobile.toFixed(2)),
+            pointerEvents: stage.tabletToMobile > 0.5 ? 'auto' : 'none',
+          }}
+          bindtap={handleToggleLive}
+        >
+          <view className="mmk-mobile-status-left">
+            <view
+              className={
+                telemetry.isLive
+                  ? 'mmk-live-dot'
+                  : 'mmk-live-dot mmk-live-dot-off'
+              }
+            />
+            <text className="mmk-mobile-status-text">
+              {`${telemetry.deviceId} · ${telemetry.isLive ? '已连接' : '待机'} | 胸前摄像头 ${telemetry.resolution}`}
+            </text>
+          </view>
+          <text className="mmk-mobile-status-batt">
+            {`电量 ${telemetry.batteryPercent}%`}
+          </text>
+        </view>
+
         <view
           className="mmk-stage-card mmk-stage-card-pov"
           style={boxToStyle(stage.boxes.pov)}
@@ -478,6 +509,7 @@ export function MimikoApp({
             toastDice={toastDice}
             onToggleLive={handleToggleLive}
             onToggleFeedMode={handleToggleFeedMode}
+            onToggleSidebar={handleToggleSidebar}
             onDismissToast={handleDismissToast}
           />
         </view>
@@ -500,13 +532,18 @@ export function MimikoApp({
         </view>
 
         <view
-          className="mmk-stage-card mmk-stage-card-ctrl"
+          className={
+            isDesktopCorner
+              ? 'mmk-stage-card mmk-stage-card-ctrl mmk-ctrl-corner-cutout'
+              : 'mmk-stage-card mmk-stage-card-ctrl'
+          }
           style={boxToStyle(stage.boxes.ctrl)}
         >
           <MiniControlPanel
             telemetry={telemetry}
             activeAction={activeAction}
-            compactProgress={stage.tabletToMobile}
+            panelWidth={stage.boxes.ctrl.width}
+            touchProgress={stage.touchProgress}
             focused={mobileTab === 'control'}
             isListening={isListening}
             onAction={handleAction}
@@ -557,8 +594,7 @@ export function MimikoApp({
           style={boxToStyle(stage.boxes.cmd)}
         >
           <CommandBar
-            quickPromptProgress={stage.quickPromptProgress}
-            placeholder="输入指令或语音对话..."
+            placeholder={cmdPlaceholder}
             onSubmitPrompt={handleSubmitPrompt}
           />
         </view>
