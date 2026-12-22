@@ -1,4 +1,4 @@
-import type { DiceRollResult } from '../domain/types';
+import type { DiceRollMode, DiceRollResult } from '../domain/types';
 
 let rollSeq = 0;
 
@@ -20,6 +20,32 @@ export function rollPolyhedral(
 ): DiceRollResult {
   const modPart = modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
   return rollFormula(`1d${sides}${modPart}`, rng);
+}
+
+export function rollD20WithMode(
+  mode: DiceRollMode = 'normal',
+  modifier = 0,
+  rng: () => number = Math.random
+): DiceRollResult {
+  const modPart =
+    modifier > 0 ? `+${modifier}` : modifier < 0 ? `${modifier}` : '';
+  if (mode === 'normal') {
+    return rollFormula(`1d20${modPart}`, rng);
+  }
+  const r1 = Math.max(1, Math.min(20, Math.floor(rng() * 20) + 1));
+  const r2 = Math.max(1, Math.min(20, Math.floor(rng() * 20) + 1));
+  const kept = mode === 'advantage' ? Math.max(r1, r2) : Math.min(r1, r2);
+  const tag = mode === 'advantage' ? 'kh1' : 'kl1';
+  return {
+    id: nextId('dice'),
+    formula: `2d20${tag}${modPart}`,
+    rolls: [r1, r2],
+    modifier,
+    value: kept + modifier,
+    isCriticalSuccess: kept === 20,
+    isCriticalFail: kept === 1,
+    timestamp: Date.now(),
+  };
 }
 
 /**

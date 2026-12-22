@@ -9,6 +9,26 @@ export type WorkspaceSection =
 export type VideoFeedMode = 'artwork' | 'webcam' | 'stream';
 export type HostPlatform = 'desktop' | 'web' | 'mobile';
 
+export type SceneMoveDir = 'forward' | 'backward' | 'left' | 'right';
+export type DiceRollMode = 'normal' | 'advantage' | 'disadvantage';
+export type LedTheme = 'amber' | 'arcane' | 'moss';
+
+export interface PersonaStats {
+  str: number;
+  dex: number;
+  con: number;
+  int: number;
+  wis: number;
+  cha: number;
+}
+
+export interface SkillCheckPreset {
+  id: string;
+  label: string;
+  ability: string;
+  modifier: number;
+}
+
 export type MiniAction =
   | 'forward'
   | 'backward'
@@ -40,6 +60,11 @@ export interface Persona {
   accent: 'olive' | 'brass' | 'terracotta';
   systemPrompt: string;
   voiceStyle: string;
+  classTitle?: string;
+  alignment?: string;
+  statBadge?: string;
+  stats?: PersonaStats;
+  greeting?: string;
 }
 
 export interface WorldbookEntry {
@@ -49,6 +74,10 @@ export interface WorldbookEntry {
   summary: string;
   tags: string[];
   coverTone: 'parchment' | 'moss' | 'slate' | 'clay';
+  regionLabel?: string;
+  threatLevel?: string;
+  activeHook?: string;
+  keyLocations?: string[];
 }
 
 export interface DiceRollResult {
