@@ -40,6 +40,51 @@ if (typeof ResizeObserver !== 'undefined') {
   ro.observe(lynxView);
 }
 
+const KEY_NAV_MAP: Record<string, string> = {
+  w: 'forward',
+  arrowup: 'forward',
+  s: 'backward',
+  arrowdown: 'backward',
+  a: 'left',
+  arrowleft: 'left',
+  d: 'right',
+  arrowright: 'right',
+  q: 'turn_left',
+  e: 'turn_right',
+  ' ': 'hop',
+  r: 'reset',
+};
+
+function isEditableElement(el: Element | null | undefined): boolean {
+  if (!el) return false;
+  const tag = el.tagName?.toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return true;
+  if ((el as HTMLElement).isContentEditable) return true;
+  return false;
+}
+
+window.addEventListener('keydown', (event: KeyboardEvent) => {
+  if (event.metaKey || event.ctrlKey || event.altKey) return;
+  const shadowActive = (lynxView as any).shadowRoot?.activeElement as
+    | Element
+    | null
+    | undefined;
+  if (
+    isEditableElement(document.activeElement) ||
+    isEditableElement(shadowActive)
+  ) {
+    return;
+  }
+  const command = KEY_NAV_MAP[event.key.toLowerCase()];
+  if (!command) return;
+  event.preventDefault();
+  try {
+    lynxView.sendGlobalEvent?.('mimiko:key-nav', [{ command }]);
+  } catch {
+    // Ignore before runtime attaches event emitter.
+  }
+});
+
 function stopWebcam() {
   if (activeStream) {
     activeStream.getTracks().forEach((track) => track.stop());

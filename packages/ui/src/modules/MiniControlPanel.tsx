@@ -1,6 +1,7 @@
 import { clampFloat } from '@mimiko/core';
 import type { MiniAction, TelemetryState } from '@mimiko/core';
 import { sfIcons } from '../icons/sfIcons';
+import './SidePanels.css';
 
 export interface MiniControlPanelProps {
   telemetry: TelemetryState;
@@ -81,9 +82,12 @@ export function MiniControlPanel({
   const t = clampFloat(touchProgress, 0, 1);
   const wideOpacity = clampFloat(1 - t * 1.4, 0, 1);
   const touchOpacity = clampFloat((t - 0.25) * 1.35, 0, 1);
-  const isCompactHeader = panelWidth < 400;
+  const isCompactHeader = panelWidth < 520;
 
   const pitchPercent = ((telemetry.pitchAngle + 40) / 80) * 100;
+  const spdText = `SPD ${telemetry.speed}%`;
+  const pitchText = `PITCH ${telemetry.pitchAngle > 0 ? '+' : ''}${telemetry.pitchAngle}°`;
+  const hdgText = `HDG ${telemetry.yawAngle > 0 ? '+' : ''}${telemetry.yawAngle}°`;
 
   return (
     <view
@@ -107,12 +111,62 @@ export function MiniControlPanel({
               <text className="mmk-ctrl-title">
                 智能微缩模型控制 (内置滚轮底盘 · 胸口镜头)
               </text>
-              <text className="mmk-ctrl-sub-block">Miniature Control</text>
+              <view className="mmk-ctrl-sub-row">
+                <text className="mmk-ctrl-sub-block">Miniature Control</text>
+                <view className="mmk-ctrl-telem-row">
+                  <view className="mmk-ctrl-telem-pill mmk-ctrl-telem-pill-first">
+                    <text className="mmk-ctrl-telem-text">{spdText}</text>
+                  </view>
+                  <view
+                    className={
+                      telemetry.pitchAngle !== 0
+                        ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
+                        : 'mmk-ctrl-telem-pill'
+                    }
+                  >
+                    <text className="mmk-ctrl-telem-text">{pitchText}</text>
+                  </view>
+                  <view
+                    className={
+                      telemetry.yawAngle !== 0
+                        ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
+                        : 'mmk-ctrl-telem-pill'
+                    }
+                  >
+                    <text className="mmk-ctrl-telem-text">{hdgText}</text>
+                  </view>
+                </view>
+              </view>
             </view>
           ) : (
-            <text className="mmk-ctrl-title">
-              智能微缩模型控制 (内置滚轮底盘 · 胸口镜头) / Miniature Control
-            </text>
+            <view className="mmk-ctrl-header-inline">
+              <text className="mmk-ctrl-title">
+                智能微缩模型控制 (内置滚轮底盘 · 胸口镜头) / Miniature Control
+              </text>
+              <view className="mmk-ctrl-telem-row">
+                <view className="mmk-ctrl-telem-pill mmk-ctrl-telem-pill-first">
+                  <text className="mmk-ctrl-telem-text">{spdText}</text>
+                </view>
+                <view
+                  className={
+                    telemetry.pitchAngle !== 0
+                      ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
+                      : 'mmk-ctrl-telem-pill'
+                  }
+                >
+                  <text className="mmk-ctrl-telem-text">{pitchText}</text>
+                </view>
+                <view
+                  className={
+                    telemetry.yawAngle !== 0
+                      ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
+                      : 'mmk-ctrl-telem-pill'
+                  }
+                >
+                  <text className="mmk-ctrl-telem-text">{hdgText}</text>
+                </view>
+              </view>
+            </view>
           )}
         </view>
 
@@ -242,6 +296,7 @@ export function MiniControlPanel({
             steps={SPEED_STEPS}
             onSelectStep={onChangeSpeed}
           />
+          <text className="mmk-ctrl-speed-val">{`${telemetry.speed}%`}</text>
         </view>
       </view>
 

@@ -1,0 +1,667 @@
+/* ── POV 2.5D First-Person Courtyard Navigation ──────────────────────── */
+
+.mmk-pov-world {
+  position: absolute;
+  width: 180%;
+  height: 180%;
+  left: -40%;
+  top: -40%;
+  transform-origin: 50% 50%;
+  z-index: 1;
+  cursor: grab;
+}
+
+.mmk-pov-world-dragging {
+  cursor: grabbing;
+}
+
+.mmk-pov-world-image {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  pointer-events: none;
+}
+
+.mmk-pov-vignette-pass {
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ── Clickable Courtyard Landmark Beacons (inside overscanned world) ─ */
+
+.mmk-landmark-beacon {
+  position: absolute;
+  margin-left: -13px;
+  margin-top: -13px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  z-index: 3;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms ease-out;
+}
+
+.mmk-landmark-beacon:active {
+  transform: scale(0.95);
+}
+
+.mmk-landmark-pin-wrap {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mmk-landmark-ring {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  bottom: 0px;
+  left: 0px;
+  border-radius: 13px;
+  background-color: rgba(20, 18, 15, 0.42);
+  border: 1.5px solid rgba(200, 163, 90, 0.72);
+  box-sizing: border-box;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mmk-landmark-beacon-active .mmk-landmark-ring {
+  background-color: rgba(90, 107, 71, 0.42);
+  border-color: #f3dfb0;
+  box-shadow: 0px 0px 10px rgba(200, 163, 90, 0.52);
+  transform: scale(1.18);
+}
+
+.mmk-landmark-halo {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  bottom: -5px;
+  left: -5px;
+  border-radius: 18px;
+  border: 1px solid rgba(117, 139, 92, 0.62);
+  background-color: rgba(117, 139, 92, 0.16);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.mmk-landmark-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: #c8a35a;
+  box-shadow: 0px 0px 5px rgba(200, 163, 90, 0.6);
+}
+
+.mmk-landmark-beacon-active .mmk-landmark-dot {
+  background-color: #8ca86c;
+  border: 1px solid #f3dfb0;
+  box-sizing: border-box;
+}
+
+.mmk-landmark-pill {
+  margin-left: 5px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: rgba(20, 18, 15, 0.76);
+  border: 1px solid rgba(200, 163, 90, 0.38);
+  border-radius: 999px;
+  padding: 2px 7px;
+  box-sizing: border-box;
+  box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.36);
+}
+
+.mmk-landmark-beacon-active .mmk-landmark-pill {
+  background-color: rgba(42, 50, 33, 0.9);
+  border-color: rgba(200, 163, 90, 0.82);
+}
+
+.mmk-landmark-grid {
+  color: #c8a35a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  margin-right: 4px;
+}
+
+.mmk-landmark-beacon-active .mmk-landmark-grid {
+  color: #f3dfb0;
+}
+
+.mmk-landmark-label {
+  color: #e8dec8;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+/* ── Lower-42% Parallax Perspective Ground Grid ────────────────────── */
+
+.mmk-pov-ground-plane {
+  position: absolute;
+  left: 0px;
+  right: 0px;
+  bottom: 0px;
+  height: 42%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.mmk-pov-ground-grid {
+  position: absolute;
+  left: -18%;
+  right: -18%;
+  top: -12%;
+  bottom: -12%;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.mmk-ground-hline {
+  position: absolute;
+  left: 0px;
+  right: 0px;
+  height: 1px;
+  background-color: rgba(200, 163, 90, 0.14);
+}
+
+.mmk-ground-hline-1 {
+  top: 16%;
+  background-color: rgba(232, 222, 200, 0.06);
+}
+
+.mmk-ground-hline-2 {
+  top: 30%;
+  background-color: rgba(200, 163, 90, 0.1);
+}
+
+.mmk-ground-hline-3 {
+  top: 47%;
+  background-color: rgba(200, 163, 90, 0.14);
+}
+
+.mmk-ground-hline-4 {
+  top: 66%;
+  background-color: rgba(200, 163, 90, 0.18);
+}
+
+.mmk-ground-hline-5 {
+  top: 86%;
+  background-color: rgba(232, 222, 200, 0.16);
+}
+
+.mmk-ground-vline {
+  position: absolute;
+  top: 8%;
+  bottom: -8%;
+  width: 1px;
+  transform-origin: 50% 0%;
+  background-color: rgba(200, 163, 90, 0.13);
+}
+
+.mmk-ground-vline-c {
+  left: 50%;
+  background-color: rgba(232, 222, 200, 0.14);
+}
+
+.mmk-ground-vline-l1 {
+  left: 41%;
+  transform: rotate(10deg);
+}
+
+.mmk-ground-vline-l2 {
+  left: 32%;
+  transform: rotate(20deg);
+}
+
+.mmk-ground-vline-l3 {
+  left: 23%;
+  transform: rotate(29deg);
+  background-color: rgba(200, 163, 90, 0.09);
+}
+
+.mmk-ground-vline-r1 {
+  left: 59%;
+  transform: rotate(-10deg);
+}
+
+.mmk-ground-vline-r2 {
+  left: 68%;
+  transform: rotate(-20deg);
+}
+
+.mmk-ground-vline-r3 {
+  left: 77%;
+  transform: rotate(-29deg);
+  background-color: rgba(200, 163, 90, 0.09);
+}
+
+.mmk-ground-underfoot {
+  position: absolute;
+  left: 50%;
+  margin-left: -68px;
+  bottom: 10px;
+  width: 136px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(20, 18, 15, 0.56);
+  border: 1px solid rgba(200, 163, 90, 0.24);
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.mmk-ground-underfoot-text {
+  color: rgba(232, 222, 200, 0.8);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* ── Top-Center Dynamic Compass Tape ───────────────────────────────── */
+
+.mmk-compass-tape {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  margin-left: -92px;
+  width: 184px;
+  height: 34px;
+  background-color: rgba(20, 18, 15, 0.68);
+  border: 1px solid rgba(200, 163, 90, 0.3);
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+  box-sizing: border-box;
+  transition: opacity 150ms ease-out;
+}
+
+.mmk-compass-strip {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 720px;
+  height: 18px;
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mmk-compass-strip-dragging {
+  transition: none;
+}
+
+.mmk-compass-tick {
+  position: absolute;
+  top: 1px;
+  width: 28px;
+  margin-left: -14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mmk-compass-tick-bar {
+  width: 1px;
+  height: 4px;
+  background-color: rgba(232, 222, 200, 0.38);
+}
+
+.mmk-compass-tick-bar-cardinal {
+  width: 1.5px;
+  height: 5px;
+  background-color: #c8a35a;
+}
+
+.mmk-compass-tick-label {
+  color: rgba(232, 222, 200, 0.64);
+  font-size: 7.5px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+
+.mmk-compass-tick-label-cardinal {
+  color: #f3dfb0;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.mmk-compass-caret {
+  position: absolute;
+  top: 0px;
+  left: 91px;
+  width: 2px;
+  height: 6px;
+  background-color: #c8a35a;
+}
+
+.mmk-compass-fade-l {
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  left: 0px;
+  width: 18px;
+  background-color: rgba(20, 18, 15, 0.56);
+}
+
+.mmk-compass-fade-r {
+  position: absolute;
+  top: 0px;
+  bottom: 0px;
+  right: 0px;
+  width: 18px;
+  background-color: rgba(20, 18, 15, 0.56);
+}
+
+.mmk-compass-readout {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  margin-left: -18px;
+  width: 36px;
+  background-color: rgba(20, 18, 15, 0.9);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mmk-compass-readout-text {
+  color: #f3dfb0;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+/* ── Persistent Walk Pad & Courtyard Mini-Radar ────────────────────── */
+
+.mmk-scene-nav-cluster {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 5;
+}
+
+.mmk-scene-radar {
+  position: relative;
+  width: 88px;
+  height: 58px;
+  background-color: rgba(20, 18, 15, 0.78);
+  border: 1px solid rgba(200, 163, 90, 0.34);
+  border-radius: 9px;
+  margin-bottom: 6px;
+  overflow: hidden;
+  box-sizing: border-box;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+.mmk-radar-grid-h {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 50%;
+  height: 1px;
+  background-color: rgba(232, 222, 200, 0.1);
+  pointer-events: none;
+}
+
+.mmk-radar-grid-v {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 50%;
+  width: 1px;
+  background-color: rgba(232, 222, 200, 0.1);
+  pointer-events: none;
+}
+
+.mmk-radar-north {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  margin-left: -6px;
+  width: 12px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mmk-radar-north-text {
+  color: rgba(200, 163, 90, 0.78);
+  font-size: 7px;
+  font-weight: 700;
+}
+
+.mmk-radar-landmark {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 4px;
+  background-color: rgba(200, 163, 90, 0.56);
+  border: 1px solid rgba(243, 223, 176, 0.45);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.mmk-radar-landmark-active {
+  background-color: #c8a35a;
+  border-color: #f3dfb0;
+}
+
+.mmk-radar-self {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  margin-top: -5px;
+  border-radius: 5px;
+  background-color: #758b5c;
+  border: 1.5px solid #f3dfb0;
+  box-shadow: 0px 0px 7px rgba(117, 139, 92, 0.85);
+  box-sizing: border-box;
+  pointer-events: none;
+  transition: left 220ms cubic-bezier(0.23, 1, 0.32, 1), top 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mmk-walk-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(20, 18, 15, 0.76);
+  border: 1px solid rgba(200, 163, 90, 0.28);
+  border-radius: 12px;
+  padding: 4px;
+  box-sizing: border-box;
+  box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.36);
+}
+
+.mmk-walk-pad-wide {
+  width: 90px;
+  height: 90px;
+}
+
+.mmk-walk-pad-mobile {
+  width: 78px;
+  height: 78px;
+  padding: 3px;
+  background-color: rgba(20, 18, 15, 0.62);
+}
+
+.mmk-walk-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
+
+.mmk-walk-btn {
+  width: 24px;
+  height: 24px;
+  margin: 1px;
+  border-radius: 6px;
+  background-color: rgba(44, 40, 35, 0.88);
+  border: 1px solid rgba(232, 222, 200, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.mmk-walk-pad-mobile .mmk-walk-btn {
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
+}
+
+.mmk-walk-btn:active {
+  transform: scale(0.92);
+  border-color: rgba(200, 163, 90, 0.78);
+  background-color: rgba(75, 88, 59, 0.86);
+}
+
+.mmk-walk-btn-center {
+  background-color: rgba(67, 80, 53, 0.72);
+  border-color: rgba(200, 163, 90, 0.42);
+}
+
+.mmk-walk-btn-text {
+  color: #e8dec8;
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.mmk-walk-pad-mobile .mmk-walk-btn-text {
+  font-size: 8.5px;
+}
+
+.mmk-walk-btn-center-text {
+  color: #f3dfb0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.mmk-scene-nav-hint {
+  margin-top: 4px;
+  background-color: rgba(20, 18, 15, 0.56);
+  border-radius: 5px;
+  padding: 2px 5px;
+  pointer-events: none;
+}
+
+.mmk-scene-nav-hint-text {
+  color: rgba(232, 222, 200, 0.62);
+  font-size: 7.5px;
+  letter-spacing: 0.2px;
+}
+
+/* ── Bottom-Left Campaign Narrative & Quick-Action Ribbon ──────────── */
+
+.mmk-pov-narrative-strip {
+  position: absolute;
+  left: 14px;
+  bottom: 58px;
+  max-width: 330px;
+  background-color: rgba(20, 18, 15, 0.8);
+  border: 1px solid rgba(200, 163, 90, 0.28);
+  border-radius: 12px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+  box-sizing: border-box;
+  box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.36);
+  transition: opacity 140ms ease-out;
+}
+
+.mmk-narrative-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.mmk-narrative-persona-pill {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  background-color: rgba(67, 80, 53, 0.68);
+  border: 1px solid rgba(117, 139, 92, 0.56);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+
+.mmk-narrative-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background-color: #c8a35a;
+  margin-right: 4px;
+}
+
+.mmk-narrative-persona-text {
+  color: #f3ecdd;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.mmk-narrative-coord {
+  color: rgba(200, 163, 90, 0.84);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  margin-left: 8px;
+}
+
+.mmk-narrative-text {
+  color: #e8dec8;
+  font-size: 10.5px;
+  line-height: 15px;
+}
+
+.mmk-narrative-chips {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.mmk-narrative-chip {
+  background-color: rgba(44, 40, 35, 0.88);
+  border: 1px solid rgba(200, 163, 90, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-right: 5px;
+  margin-top: 3px;
+  cursor: pointer;
+  transition: transform 110ms cubic-bezier(0.23, 1, 0.32, 1), border-color 120ms ease-out, background-color 120ms ease-out;
+}
+
+.mmk-narrative-chip:active {
+  transform: scale(0.95);
+  border-color: rgba(200, 163, 90, 0.82);
+  background-color: rgba(75, 88, 59, 0.72);
+}
+
+.mmk-narrative-chip-text {
+  color: #f3dfb0;
+  font-size: 9px;
+  font-weight: 600;
+}

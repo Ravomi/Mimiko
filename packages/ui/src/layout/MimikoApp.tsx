@@ -1,22 +1,38 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 import {
   DEFAULT_PERSONAS,
+  DEFAULT_SCENE_POSE,
   DEFAULT_WORLDBOOKS,
+  INITIAL_CHAT_FEED,
   INITIAL_TELEMETRY,
+  SCENE_LANDMARKS,
   computeStageLayout,
   createMockAiOrchestrator,
   createMockDeviceBridge,
+  gridPosToPose,
+  panScenePose,
+  poseToGridCoord,
+  poseToGridPos,
   resolveBreakpoint,
+  rollD20WithMode,
   rollPolyhedral,
+  stepScenePose,
 } from '@mimiko/core';
 import type {
   BreakpointMode,
+  ChatMessage,
+  DiceRollMode,
   DiceRollResult,
   HostBridgeLike,
   HostPlatform,
+  LedTheme,
   MiniAction,
   Persona,
   PolyhedralSides,
+  SceneLandmark,
+  SceneMoveDir,
+  ScenePose,
+  SkillCheckPreset,
   StageBox,
   TelemetryState,
   VideoFeedMode,
@@ -118,7 +134,11 @@ function boxToStyle(box: StageBox) {
   };
 }
 
-const GRID_COLS = 'ABCDEFGH';
+const LED_LABELS: Record<LedTheme, string> = {
+  amber: '琥珀营火',
+  arcane: '奥术幽蓝',
+  moss: '苔林翠绿',
+};
 
 export function MimikoApp({
   hostPlatform = 'desktop',
@@ -150,15 +170,14 @@ export function MimikoApp({
   const [activeSection, setActiveSection] = useState<WorkspaceSection>('view');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [isListening, setIsListening] = useState<boolean>(false);
-  const [gridPos, setGridPos] = useState<{ col: number; row: number }>({
-    col: 3,
-    row: 5,
-  });
-  const [cameraZoom, setCameraZoom] = useState<number>(1.0);
+  const [scenePose, setScenePose] = useState<ScenePose>(DEFAULT_SCENE_POSE);
+  const [strideBob, setStrideBob] = useState<number>(0);
   const [hopOffset, setHopOffset] = useState<number>(0);
   const hopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const strideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [feedMode, setFeedMode] = useState<VideoFeedMode>('artwork');
-  const gridCoord = `${GRID_COLS[gridPos.col] || 'D'}${gridPos.row}`;
+  const gridPos = useMemo(() => poseToGridPos(scenePose), [scenePose]);
+  const gridCoord = useMemo(() => poseToGridCoord(scenePose), [scenePose]);
   const feedModeRef = useRef<VideoFeedMode>('artwork');
   const [webcamStatus, setWebcamStatus] = useState<string>('');
   const [toastTitle, setToastTitle] = useState<string | undefined>(undefined);
@@ -166,10 +185,22 @@ export function MimikoApp({
   const [toastDice, setToastDice] = useState<DiceRollResult | null>(null);
   const [diceHistory, setDiceHistory] = useState<DiceRollResult[]>([]);
   const [lastDiceSides, setLastDiceSides] = useState<PolyhedralSides>(20);
+  const [rollMode, setRollMode] = useState<DiceRollMode>('normal');
+  const [diceModifier, setDiceModifier] = useState<number>(0);
+  const [ledTheme, setLedTheme] = useState<LedTheme>('amber');
+  const [chatHistory, setChatHistory] = useState<ChatMessage[]>(() =>
+    INITIAL_CHAT_FEED.map((m) => ({ ...m }))
+  );
+  const [latestNarrative, setLatestNarrative] = useState<string>(
+    '古井方向传来潮汐回响，点击地标或使用 WASD 即可靠近调查。'
+  );
   const [commandLogs, setCommandLogs] = useState<string[]>([
     '[INIT] Mini-01 胸前摄像头 1080p 仿真遥测就绪',
     '[GRID] 初始格位 D5 · 俯仰 +12° · 航向 0°',
   ]);
+
+  const activePersona =
+    personas.find((p) => p.id === activePersonaId) || personas[0]!;
 
   const appendLog = useCallback((entry: string) => {
     setCommandLogs((prev) => [entry, ...prev].slice(0, 12));
@@ -185,11 +216,23 @@ export function MimikoApp({
     }, 340);
   }, []);
 
+  const triggerStrideBob = useCallback(() => {
+    setStrideBob(-7);
+    if (strideTimerRef.current) {
+      clearTimeout(strideTimerRef.current);
+    }
+    strideTimerRef.current = setTimeout(() => {
+      setStrideBob(0);
+    }, 150);
+  }, []);
+
   const deviceBridge = useMemo(
     () => createMockDeviceBridge(INITIAL_TELEMETRY, SAFE_HOST_BRIDGE),
     []
   );
   const aiOrchestrator = useMemo(() => createMockAiOrchestrator(), []);
+
+  const keyNavHandlerRef = useRef<(command: string) => void>(() => {});
 
   useEffect(() => {
     'background only';
@@ -224,11 +267,24 @@ export function MimikoApp({
         });
       }
     };
+    const onKeyNav = (payload: unknown) => {
+      const data = (Array.isArray(payload) ? payload[0] : payload) as
+        | { command?: string }
+        | undefined;
+      if (data?.command) {
+        keyNavHandlerRef.current(data.command);
+      }
+    };
     emitter.addListener('mimiko:viewport-resize', onResize);
+    emitter.addListener('mimiko:key-nav', onKeyNav);
     return () => {
       emitter.removeListener?.('mimiko:viewport-resize', onResize);
+      emitter.removeListener?.('mimiko:key-nav', onKeyNav);
       if (hopTimerRef.current) {
         clearTimeout(hopTimerRef.current);
+      }
+      if (strideTimerRef.current) {
+        clearTimeout(strideTimerRef.current);
       }
       if (actionPulseRef.current) {
         clearTimeout(actionPulseRef.current);
@@ -268,6 +324,48 @@ export function MimikoApp({
     );
   }, [appendLog, deviceBridge, telemetry.deviceId, telemetry.isLive]);
 
+  const handleMoveScene = useCallback(
+    (dir: SceneMoveDir, multiplier = 1) => {
+      triggerStrideBob();
+      setScenePose((prev) => {
+        const next = stepScenePose(prev, dir, multiplier);
+        const nextCoord = poseToGridCoord(next);
+        appendLog(`[MOVE] ${dir.toUpperCase()} -> 格位 ${nextCoord}`);
+        return next;
+      });
+    },
+    [appendLog, triggerStrideBob]
+  );
+
+  const handlePanScene = useCallback(
+    (dx: number, dy: number) => {
+      setScenePose((prev) =>
+        panScenePose(prev, dx, dy, viewport.width, viewport.height)
+      );
+    },
+    [viewport.height, viewport.width]
+  );
+
+  const handleWalkToLandmark = useCallback(
+    (landmarkId: SceneLandmark['id']) => {
+      const landmark = SCENE_LANDMARKS.find((lm) => lm.id === landmarkId);
+      if (!landmark) return;
+      triggerStrideBob();
+      setScenePose({
+        x: landmark.pose.x,
+        z: landmark.pose.z,
+        yawOffset: 0,
+        pitchOffset: 0,
+      });
+      appendLog(`[NAV] 行走至地标 -> ${landmark.label} (${landmark.gridLabel})`);
+      setLatestNarrative(landmark.note);
+      setToastDice(null);
+      setToastTitle(`已抵达 · ${landmark.label} (${landmark.gridLabel})`);
+      setToastText(landmark.note);
+    },
+    [appendLog, triggerStrideBob]
+  );
+
   const handleAction = useCallback(
     async (action: MiniAction) => {
       'background only';
@@ -276,15 +374,17 @@ export function MimikoApp({
       setTelemetry(next);
 
       if (action === 'forward') {
-        setGridPos((p) => ({ col: p.col, row: Math.max(1, p.row - 1) }));
-        setCameraZoom((z) => Math.min(1.22, Number((z + 0.04).toFixed(2))));
+        triggerStrideBob();
+        setScenePose((p) => stepScenePose(p, 'forward'));
       } else if (action === 'backward') {
-        setGridPos((p) => ({ col: p.col, row: Math.min(8, p.row + 1) }));
-        setCameraZoom((z) => Math.max(1.0, Number((z - 0.04).toFixed(2))));
+        triggerStrideBob();
+        setScenePose((p) => stepScenePose(p, 'backward'));
       } else if (action === 'turn_left') {
-        setGridPos((p) => ({ col: Math.max(0, p.col - 1), row: p.row }));
+        triggerStrideBob();
+        setScenePose((p) => stepScenePose(p, 'left', 0.85));
       } else if (action === 'turn_right') {
-        setGridPos((p) => ({ col: Math.min(7, p.col + 1), row: p.row }));
+        triggerStrideBob();
+        setScenePose((p) => stepScenePose(p, 'right', 0.85));
       } else if (action === 'hop') {
         setHopOffset(-10);
         if (hopTimerRef.current) {
@@ -301,31 +401,45 @@ export function MimikoApp({
       setToastTitle(`Mini-01 · ${hostPlatform.toUpperCase()}`);
       setToastText(label);
     },
-    [appendLog, deviceBridge, flashAction, hostPlatform]
+    [appendLog, deviceBridge, flashAction, hostPlatform, triggerStrideBob]
   );
 
   const handleMoveToGrid = useCallback(
     (col: number, row: number) => {
-      setGridPos({ col, row });
-      const label = `${GRID_COLS[col] || 'D'}${row}`;
-      setCameraZoom(Number((1.0 + (6 - Math.min(6, row)) * 0.04).toFixed(2)));
-      appendLog(`[GRID] 战术移动 -> 格位 ${label}`);
-      setToastDice(null);
-      setToastTitle('战术格位已定位');
-      setToastText(`微缩模型已移动至格位 ${label}`);
+      triggerStrideBob();
+      setScenePose((prev) => {
+        const next = gridPosToPose(col, row, prev);
+        const label = poseToGridCoord(next);
+        appendLog(`[GRID] 战术移动 -> 格位 ${label}`);
+        setToastDice(null);
+        setToastTitle('战术格位已定位');
+        setToastText(`微缩模型已移动至格位 ${label}`);
+        return next;
+      });
     },
-    [appendLog]
+    [appendLog, triggerStrideBob]
   );
 
   const handleResetCamera = useCallback(() => {
-    setGridPos({ col: 3, row: 5 });
-    setCameraZoom(1.0);
+    setScenePose(DEFAULT_SCENE_POSE);
     setHopOffset(0);
+    setStrideBob(0);
     appendLog('[CAM] 镜头与格位已归中 -> D5');
+    setLatestNarrative('已回归海岸前哨中庭中央（GRID D5），视野水平归零。');
     setToastDice(null);
     setToastTitle('镜头归中');
     setToastText('已重置为格位 D5 默认主观视角。');
   }, [appendLog]);
+
+  keyNavHandlerRef.current = (command: string) => {
+    if (command === 'forward' || command === 'backward' || command === 'left' || command === 'right') {
+      handleMoveScene(command);
+    } else if (command === 'turn_left' || command === 'turn_right' || command === 'hop') {
+      void handleAction(command);
+    } else if (command === 'reset') {
+      handleResetCamera();
+    }
+  };
 
   const handleSpeedChange = useCallback(
     async (speed: number) => {
@@ -350,12 +464,41 @@ export function MimikoApp({
   const handleRollDie = useCallback(
     (sides: PolyhedralSides) => {
       setLastDiceSides(sides);
-      const result = rollPolyhedral(sides);
-      setDiceHistory((prev) => [result, ...prev].slice(0, 8));
+      const result =
+        sides === 20
+          ? rollD20WithMode(rollMode, diceModifier)
+          : rollPolyhedral(sides, diceModifier);
+      setDiceHistory((prev) => [result, ...prev].slice(0, 10));
       appendLog(`[DICE] ${result.formula.toUpperCase()} -> ${result.value}`);
       setToastText(null);
       setToastTitle(`D${sides} 检定`);
       setToastDice(result);
+    },
+    [appendLog, diceModifier, rollMode]
+  );
+
+  const handleRollSkillCheck = useCallback(
+    (preset: SkillCheckPreset) => {
+      setLastDiceSides(20);
+      const result = rollD20WithMode(rollMode, preset.modifier);
+      setDiceHistory((prev) => [result, ...prev].slice(0, 10));
+      appendLog(
+        `[CHECK] ${preset.label} (${preset.ability}+${preset.modifier}) -> ${result.value}`
+      );
+      setToastText(null);
+      setToastTitle(`${preset.label} 检定`);
+      setToastDice(result);
+    },
+    [appendLog, rollMode]
+  );
+
+  const handleSelectLedTheme = useCallback(
+    (theme: LedTheme) => {
+      setLedTheme(theme);
+      appendLog(`[LED] 底盘氛围灯 -> ${LED_LABELS[theme]}`);
+      setToastDice(null);
+      setToastTitle('底盘氛围灯已切换');
+      setToastText(`Mini-01 灯环已切换为「${LED_LABELS[theme]}」模式。`);
     },
     [appendLog]
   );
@@ -374,11 +517,19 @@ export function MimikoApp({
       const persona =
         personas.find((p) => p.id === activePersonaId) || personas[0]!;
       const worldbook = worldbooks.find((w) => w.id === activeWorldbookId);
+      const userMsg: ChatMessage = {
+        id: `user-${Date.now()}`,
+        role: 'user',
+        content: text,
+        timestamp: Date.now(),
+      };
       const reply = await aiOrchestrator.sendPrompt({
         text,
         persona,
         worldbook,
       });
+      setChatHistory((prev) => [...prev, userMsg, reply].slice(-20));
+      setLatestNarrative(reply.content);
       appendLog(`[AI] ${persona.nameZh}: ${text.slice(0, 18)}`);
       setToastDice(null);
       setToastTitle(persona.nameZh);
@@ -652,12 +803,15 @@ export function MimikoApp({
             telemetry={telemetry}
             feedMode={feedMode}
             viewportWidth={viewport.width}
+            viewportHeight={viewport.height}
             mobileProgress={stage.tabletToMobile}
             sidebarCollapsed={sidebarCollapsed}
             webcamStatus={webcamStatus}
-            cameraZoom={cameraZoom}
-            hopOffset={hopOffset}
+            scenePose={scenePose}
+            hopOffset={hopOffset + strideBob}
             gridCoord={gridCoord}
+            activePersonaName={`${activePersona.nameZh} · 旁白`}
+            latestNarrative={latestNarrative}
             toastTitle={toastTitle}
             toastText={toastText}
             toastDice={toastDice}
@@ -667,6 +821,10 @@ export function MimikoApp({
             onToggleSidebar={handleToggleSidebar}
             onRerollDice={handleRerollDice}
             onDismissToast={handleDismissToast}
+            onMoveScene={handleMoveScene}
+            onPanScene={handlePanScene}
+            onWalkToLandmark={handleWalkToLandmark}
+            onQuickPrompt={handleSubmitPrompt}
           />
         </view>
 
@@ -767,6 +925,18 @@ export function MimikoApp({
           activeWorldbookId={activeWorldbookId}
           diceHistory={diceHistory}
           commandLogs={commandLogs}
+          rollMode={rollMode}
+          diceModifier={diceModifier}
+          ledTheme={ledTheme}
+          chatHistory={chatHistory}
+          onSelectSection={setActiveSection}
+          onChangeRollMode={setRollMode}
+          onChangeDiceModifier={setDiceModifier}
+          onRollSkillCheck={handleRollSkillCheck}
+          onMoveScene={handleMoveScene}
+          onWalkToLandmark={handleWalkToLandmark}
+          onSelectLedTheme={handleSelectLedTheme}
+          onSubmitPrompt={handleSubmitPrompt}
           onClose={() => setActiveSection('view')}
           onRollDie={handleRollDie}
           onMoveToGrid={handleMoveToGrid}

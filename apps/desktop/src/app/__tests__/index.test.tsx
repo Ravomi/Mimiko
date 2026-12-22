@@ -67,7 +67,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
   });
 
   it('toggles voice listening state and submits prompt via command send icon', async () => {
-    const { getByText, getByTestId, findByText } = render(
+    const { getByText, getByTestId, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
@@ -78,7 +78,9 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
 
     fireEvent.tap(getByText('语音互动 · 聆听中'));
     fireEvent.tap(getByTestId('cmd-send'));
-    expect(await findByText(/环顾桌面战况|激励曲/)).toBeInTheDocument();
+    expect(
+      (await findAllByText(/环顾桌面战况|激励曲/)).length
+    ).toBeGreaterThanOrEqual(1);
   });
 
   it('boosts active persona affinity on interact feedback', async () => {
@@ -112,7 +114,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
   });
 
   it('switches personas and produces in-character reply via command send button', async () => {
-    const { getAllByText, getByTestId, findByText } = render(
+    const { getAllByText, getByTestId, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="desktop"
         initialViewport={{ width: 1280, height: 720 }}
@@ -122,7 +124,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     expect(await findByText('人设已切换')).toBeInTheDocument();
 
     fireEvent.tap(getByTestId('cmd-send'));
-    expect(await findByText(/奥术推演/)).toBeInTheDocument();
+    expect((await findAllByText(/奥术推演/)).length).toBeGreaterThanOrEqual(1);
   });
 
   it('toggles LIVE and STANDBY connection status', async () => {
@@ -219,5 +221,53 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
       expect(getByTestId('cmd-send')).toBeInTheDocument();
       unmount();
     }
+  });
+
+  it('navigates the courtyard 2.5D scene via walk pad buttons and landmark beacons', async () => {
+    const { getByTestId, findAllByText } = render(
+      <MimikoApp
+        hostPlatform="desktop"
+        initialViewport={{ width: 1280, height: 720 }}
+      />
+    );
+
+    expect((await findAllByText(/GRID D5/)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('scene-move-forward'));
+    expect((await findAllByText(/GRID D4/)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('scene-move-left'));
+    expect((await findAllByText(/GRID C4/)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('scene-move-right'));
+    expect((await findAllByText(/GRID D4/)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('scene-move-backward'));
+    expect((await findAllByText(/GRID D5/)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('landmark-well'));
+    expect((await findAllByText(/GRID B4/)).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('supports enriched worldbook brief, skill checks, advantage mode, and LED ambience', async () => {
+    const { getByTestId, findByText, findAllByText } = render(
+      <MimikoApp
+        hostPlatform="desktop"
+        initialViewport={{ width: 1280, height: 720 }}
+      />
+    );
+
+    expect(getByTestId('worldbook-active-brief')).toBeInTheDocument();
+
+    fireEvent.tap(getByTestId('nav-control'));
+    expect(await findByText('战术控制与多面骰工坊')).toBeInTheDocument();
+    fireEvent.tap(getByTestId('roll-mode-advantage'));
+    fireEvent.tap(getByTestId('skill-perception'));
+    expect((await findAllByText(/感知洞察/)).length).toBeGreaterThanOrEqual(1);
+    expect((await findAllByText(/2D20KH1/i)).length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.tap(getByTestId('studio-tab-device'));
+    fireEvent.tap(getByTestId('led-arcane'));
+    expect((await findAllByText(/奥术幽蓝/)).length).toBeGreaterThanOrEqual(1);
   });
 });

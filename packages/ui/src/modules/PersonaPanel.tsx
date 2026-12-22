@@ -2,6 +2,7 @@ import { clampFloat, lerp } from '@mimiko/core';
 import type { Persona } from '@mimiko/core';
 import avatarBard from '../assets/avatar-bard.jpg';
 import { sfIcons } from '../icons/sfIcons';
+import './SidePanels.css';
 
 export interface PersonaPanelProps {
   personas: Persona[];
@@ -141,10 +142,16 @@ export function PersonaPanel({
         bindtap={onOpenStudio}
       >
         <text className="mmk-panel-title">
-          {isMobileMode ? '切换人设 / Personas' : '人设切换 / Personas'}
+          {isMobileMode
+            ? '切换人设 / Personas'
+            : panelWidth < 245
+              ? '人设切换'
+              : '人设切换 / Personas'}
         </text>
         <text className="mmk-editorial-micro">
-          {`${String(personas.length).padStart(2, '0')} PRESETS`}
+          {isMobileMode || panelWidth < 245
+            ? `${String(personas.length).padStart(2, '0')} PRESETS`
+            : `${String(personas.length).padStart(2, '0')} PRESETS · VOICE`}
         </text>
       </view>
 
@@ -176,9 +183,15 @@ export function PersonaPanel({
             const showEn = cardW >= 134;
             const hideRing = cardW < 84;
             const showEmblem = !isMobileMode && cardW >= 168;
+            const showMeta =
+              !isMobileMode &&
+              !isCompact &&
+              cardH >= 66 &&
+              Boolean(persona.classTitle || persona.statBadge);
             const showMobAvatar = isMobileMode && isActive && cardW >= 124;
-            const ringSize = isCompact ? 22 : 40;
-            const ringFont = isCompact ? '7px' : '10.5px';
+            const isTightMeta = showMeta && cardH < 78;
+            const ringSize = isCompact ? 22 : isTightMeta ? 34 : 40;
+            const ringFont = isCompact ? '7px' : isTightMeta ? '9.5px' : '10.5px';
             const titleSize = isCompact ? '9.5px' : '13px';
 
             return (
@@ -186,88 +199,148 @@ export function PersonaPanel({
                 key={persona.id}
                 className={
                   isActive
-                    ? 'mmk-persona-card mmk-persona-card-active'
-                    : 'mmk-persona-card'
+                    ? 'mmk-persona-card mmk-persona-card-col mmk-persona-card-active'
+                    : 'mmk-persona-card mmk-persona-card-col'
                 }
                 style={{
                   left: `${left.toFixed(1)}px`,
                   top: `${top.toFixed(1)}px`,
                   width: `${cardW.toFixed(1)}px`,
                   height: `${cardH.toFixed(1)}px`,
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  justifyContent: 'center',
                   paddingLeft: isCompact ? '6px' : '12px',
                   paddingRight: isCompact ? '5px' : '12px',
-                  paddingTop: isCompact ? '4px' : '8px',
-                  paddingBottom: isCompact ? '4px' : '8px',
+                  paddingTop: isCompact ? '4px' : isTightMeta ? '5px' : '8px',
+                  paddingBottom: isCompact ? '4px' : isTightMeta ? '5px' : '8px',
                   borderRadius: isCompact ? '22px' : '12px',
                 }}
                 bindtap={() => onSelectPersona(persona.id)}
               >
-                {showMobAvatar ? (
-                  persona.id === 'bard' ? (
-                    <image
-                      className="mmk-persona-mini-avatar"
-                      src={avatarBard}
-                      mode="aspectFill"
-                    />
-                  ) : (
+                <view className="mmk-persona-main-row">
+                  {showMobAvatar ? (
+                    persona.id === 'bard' ? (
+                      <image
+                        className="mmk-persona-mini-avatar"
+                        src={avatarBard}
+                        mode="aspectFill"
+                      />
+                    ) : (
+                      <view
+                        className="mmk-persona-mini-avatar mmk-persona-mini-monogram"
+                        style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
+                      >
+                        <image
+                          className="mmk-sf-icon-xs"
+                          src={getPersonaIcon(persona.id)}
+                          mode="aspectFit"
+                        />
+                      </view>
+                    )
+                  ) : null}
+
+                  {showEmblem ? (
                     <view
-                      className="mmk-persona-mini-avatar mmk-persona-mini-monogram"
+                      className="mmk-persona-emblem"
                       style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
                     >
                       <image
-                        className="mmk-sf-icon-xs"
+                        className="mmk-sf-icon-sm"
                         src={getPersonaIcon(persona.id)}
                         mode="aspectFit"
                       />
                     </view>
-                  )
-                ) : null}
-
-                {showEmblem ? (
-                  <view
-                    className="mmk-persona-emblem"
-                    style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
-                  >
-                    <image
-                      className="mmk-sf-icon-sm"
-                      src={getPersonaIcon(persona.id)}
-                      mode="aspectFit"
-                    />
-                  </view>
-                ) : null}
-
-                <view className="mmk-persona-info">
-                  {showEmblem ? (
-                    <text className="mmk-persona-ch-idx">
-                      {`CH.0${idx + 1}`}
-                    </text>
                   ) : null}
-                  <text
-                    className="mmk-persona-zh"
-                    style={{ fontSize: titleSize }}
-                  >
-                    {persona.nameZh}
-                  </text>
-                  <text
-                    className="mmk-persona-en"
-                    style={{
-                      opacity: showEn ? 1 : 0,
-                      height: showEn ? '13px' : '0px',
-                      fontSize: isCompact ? '7.5px' : '10.5px',
-                      marginTop: showEn ? '1px' : '0px',
-                    }}
-                  >
-                    {persona.nameEn}
-                  </text>
+
+                  <view className="mmk-persona-info">
+                    {showEmblem ? (
+                      <view className="mmk-persona-ch-row">
+                        <text className="mmk-persona-ch-idx">
+                          {`CH.0${idx + 1}`}
+                        </text>
+                        {isActive ? (
+                          <view className="mmk-persona-voice-badge">
+                            <view className="mmk-persona-voice-dot" />
+                            <text className="mmk-persona-voice-text">
+                              VOICE ON
+                            </text>
+                          </view>
+                        ) : null}
+                      </view>
+                    ) : null}
+                    <text
+                      className="mmk-persona-zh"
+                      style={{ fontSize: titleSize }}
+                    >
+                      {persona.nameZh}
+                    </text>
+                    <text
+                      className="mmk-persona-en"
+                      style={{
+                        opacity: showEn ? 1 : 0,
+                        height: showEn ? '13px' : '0px',
+                        fontSize: isCompact ? '7.5px' : '10.5px',
+                        marginTop: showEn ? '1px' : '0px',
+                      }}
+                    >
+                      {persona.nameEn}
+                    </text>
+                  </view>
+
+                  {!hideRing ? (
+                    <view style={{ marginLeft: isCompact ? '3px' : '8px' }}>
+                      <AffinityRing
+                        percent={persona.affinityPercent}
+                        size={ringSize}
+                        fontSize={ringFont}
+                      />
+                    </view>
+                  ) : null}
                 </view>
 
-                {!hideRing ? (
-                  <view style={{ marginLeft: isCompact ? '3px' : '8px' }}>
-                    <AffinityRing
-                      percent={persona.affinityPercent}
-                      size={ringSize}
-                      fontSize={ringFont}
-                    />
+                {showMeta ? (
+                  <view
+                    className={
+                      isActive
+                        ? 'mmk-persona-meta-row mmk-persona-meta-row-active'
+                        : 'mmk-persona-meta-row'
+                    }
+                    style={{
+                      marginTop: isTightMeta ? '3px' : '6px',
+                      paddingTop: isTightMeta ? '3px' : '5px',
+                    }}
+                  >
+                    {persona.classTitle ? (
+                      <view
+                        className={
+                          isActive
+                            ? 'mmk-persona-class-pill mmk-persona-class-pill-active'
+                            : 'mmk-persona-class-pill'
+                        }
+                      >
+                        <text
+                          className={
+                            isActive
+                              ? 'mmk-persona-class-text mmk-persona-class-text-active'
+                              : 'mmk-persona-class-text'
+                          }
+                        >
+                          {persona.classTitle}
+                        </text>
+                      </view>
+                    ) : null}
+                    {persona.statBadge ? (
+                      <text
+                        className={
+                          isActive
+                            ? 'mmk-persona-stat-badge mmk-persona-stat-badge-active'
+                            : 'mmk-persona-stat-badge'
+                        }
+                      >
+                        {persona.statBadge}
+                      </text>
+                    ) : null}
                   </view>
                 ) : null}
               </view>

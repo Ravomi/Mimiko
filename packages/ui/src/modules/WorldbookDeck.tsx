@@ -1,6 +1,7 @@
 import { clampFloat, lerp } from '@mimiko/core';
 import type { WorldbookEntry } from '@mimiko/core';
 import { sfIcons } from '../icons/sfIcons';
+import './SidePanels.css';
 
 export interface WorldbookDeckProps {
   entries: WorldbookEntry[];
@@ -42,16 +43,32 @@ export function WorldbookDeck({
   const v = clampFloat(horizontalProgress, 0, 1);
   const isMobileMode = v >= 0.5;
 
+  const activeEntry = deck[activeIdx] || deck[0];
+  const showBrief = v < 0.35 && panelHeight >= 220 && Boolean(activeEntry);
+  const briefOpacity = showBrief ? clampFloat(1 - v / 0.35, 0, 1) : 0;
+  const briefH = 86;
+  const briefGap = 8;
+
   const padX = isMobileMode ? 10 : 12;
   const padY = isMobileMode ? 8 : 11;
   const innerW = Math.max(150, panelWidth - padX * 2);
-  const stageH = Math.max(46, panelHeight - padY * 2 - 26);
+  const availStageH = Math.max(46, panelHeight - padY * 2 - 26);
+  const stageH = Math.max(
+    46,
+    availStageH - (showBrief ? briefH + briefGap : 0)
+  );
 
   // Tucked pocket 3-card fan geometry on Wide (explicit left/top for clay_macos)
-  const fanW = clampFloat(Math.round(innerW * 0.5), 96, 122);
-  const fanH = clampFloat(Math.round(stageH * 0.96), 112, 168);
+  const fanW = showBrief
+    ? clampFloat(Math.round(innerW * 0.48), 94, 118)
+    : clampFloat(Math.round(innerW * 0.5), 96, 122);
+  const fanH = showBrief
+    ? clampFloat(Math.round(stageH * 0.92), 98, 134)
+    : clampFloat(Math.round(stageH * 0.96), 112, 168);
   const centerX = (innerW - fanW) / 2;
-  const pocketTop = stageH - fanH + 22;
+  const pocketTop = showBrief
+    ? Math.max(16, stageH - fanH + 14)
+    : stageH - fanH + 22;
   const spreadX = clampFloat((innerW - fanW) * 0.42, 20, 44);
 
   const rowGap = 6;
@@ -66,12 +83,59 @@ export function WorldbookDeck({
     ? '世界书 / Worldbooks'
     : '世界观参考 / Worldbooks';
 
-  const widePoses = [
-    { left: centerX - spreadX * 1.25, top: pocketTop + 26, deg: -32, opacity: 0 },
-    { left: centerX - spreadX * 1.05, top: pocketTop + 16, deg: -22, opacity: 1 },
-    { left: centerX - spreadX * 0.14, top: pocketTop + 6, deg: -8, opacity: 1 },
-    { left: centerX + spreadX * 0.85, top: pocketTop - 4, deg: 8, opacity: 1 },
-  ];
+  const widePoses = showBrief
+    ? [
+        {
+          left: centerX - spreadX * 1.25,
+          top: pocketTop + 26,
+          deg: -32,
+          opacity: 0,
+        },
+        {
+          left: centerX - spreadX * 1.05,
+          top: pocketTop + 14,
+          deg: -22,
+          opacity: 1,
+        },
+        {
+          left: centerX - spreadX * 0.14,
+          top: pocketTop + 5,
+          deg: -8,
+          opacity: 1,
+        },
+        {
+          left: centerX + spreadX * 0.85,
+          top: pocketTop - 2,
+          deg: 8,
+          opacity: 1,
+        },
+      ]
+    : [
+        {
+          left: centerX - spreadX * 1.25,
+          top: pocketTop + 26,
+          deg: -32,
+          opacity: 0,
+        },
+        {
+          left: centerX - spreadX * 1.05,
+          top: pocketTop + 16,
+          deg: -22,
+          opacity: 1,
+        },
+        {
+          left: centerX - spreadX * 0.14,
+          top: pocketTop + 6,
+          deg: -8,
+          opacity: 1,
+        },
+        {
+          left: centerX + spreadX * 0.85,
+          top: pocketTop - 4,
+          deg: 8,
+          opacity: 1,
+        },
+      ];
 
   return (
     <view
@@ -95,6 +159,42 @@ export function WorldbookDeck({
           bindtap={onOpenGrimoire}
         />
       </view>
+
+      {showBrief && activeEntry ? (
+        <view
+          className="mmk-wb-brief"
+          data-testid="worldbook-active-brief"
+          style={{
+            opacity: Number(briefOpacity.toFixed(2)),
+            pointerEvents: briefOpacity < 0.25 ? 'none' : 'auto',
+          }}
+          bindtap={onOpenGrimoire}
+        >
+          <view className="mmk-wb-brief-top">
+            <text className="mmk-wb-brief-region">
+              {activeEntry.regionLabel || activeEntry.titleZh}
+            </text>
+            <view className="mmk-wb-threat-pill">
+              <text className="mmk-wb-threat-text">
+                {activeEntry.threatLevel || 'CR 2–4'}
+              </text>
+            </view>
+          </view>
+          <text className="mmk-wb-brief-hook" text-maxline="2">
+            {activeEntry.activeHook || activeEntry.summary}
+          </text>
+          <view className="mmk-wb-brief-foot">
+            <view className="mmk-wb-tags-row">
+              {activeEntry.tags.slice(0, 3).map((tag) => (
+                <view key={tag} className="mmk-wb-tag-pill">
+                  <text className="mmk-wb-tag-text">{tag}</text>
+                </view>
+              ))}
+            </view>
+            <text className="mmk-wb-brief-cta">点击展开典籍 ›</text>
+          </view>
+        </view>
+      ) : null}
 
       <view
         className="mmk-deck-stage"

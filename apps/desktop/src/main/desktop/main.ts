@@ -1,4 +1,4 @@
-import { app, LynxWindow, dialog } from '@lynx-js/lynxtron';
+import { app, LynxWindow, Menu, dialog } from '@lynx-js/lynxtron';
 import { LYNX_BUNDLE_PATH } from './vendorPaths';
 import path from 'path';
 
@@ -49,6 +49,68 @@ app.whenReady().then(() => {
 
   win.on('resize', pushSize);
   win.on('resized', pushSize);
+
+  const sendKeyNav = (command: string) => {
+    try {
+      win.sendGlobalEvent('mimiko:key-nav', { command });
+    } catch {
+      // Window may already be closing.
+    }
+  };
+
+  try {
+    const appMenu = Menu.buildFromTemplate([
+      {
+        label: 'Mimiko',
+        submenu: [{ role: 'about' }, { type: 'separator' }, { role: 'quit' }],
+      },
+      {
+        label: '场景导航',
+        submenu: [
+          {
+            label: '向前移动',
+            accelerator: 'CmdOrCtrl+Up',
+            click: () => sendKeyNav('forward'),
+          },
+          {
+            label: '向后移动',
+            accelerator: 'CmdOrCtrl+Down',
+            click: () => sendKeyNav('backward'),
+          },
+          {
+            label: '向左平移',
+            accelerator: 'CmdOrCtrl+Left',
+            click: () => sendKeyNav('left'),
+          },
+          {
+            label: '向右平移',
+            accelerator: 'CmdOrCtrl+Right',
+            click: () => sendKeyNav('right'),
+          },
+          { type: 'separator' },
+          {
+            label: '向左转向',
+            accelerator: 'CmdOrCtrl+[',
+            click: () => sendKeyNav('turn_left'),
+          },
+          {
+            label: '向右转向',
+            accelerator: 'CmdOrCtrl+]',
+            click: () => sendKeyNav('turn_right'),
+          },
+          { type: 'separator' },
+          {
+            label: '归中至 D5',
+            accelerator: 'CmdOrCtrl+R',
+            click: () => sendKeyNav('reset'),
+          },
+        ],
+      },
+    ]);
+    Menu.setApplicationMenu(appMenu);
+  } catch {
+    // Graceful fallback if menu API is unavailable in headless mode.
+  }
 
   win.on('-lynx-invoke', async (event, name, data) => {
     if (name === 'showDialog') {
