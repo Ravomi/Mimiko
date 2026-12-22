@@ -1,3 +1,4 @@
+import mimikoBrand from '../assets/icons/mimiko-brand.png';
 import sfBard from '../assets/icons/sf-bard.png';
 import sfBattery from '../assets/icons/sf-battery.png';
 import sfBolt from '../assets/icons/sf-bolt.png';
@@ -10,11 +11,17 @@ import sfDown from '../assets/icons/sf-down.png';
 import sfExpand from '../assets/icons/sf-expand.png';
 import sfLeft from '../assets/icons/sf-left.png';
 import sfMic from '../assets/icons/sf-mic.png';
+import sfNavCtrlActive from '../assets/icons/sf-nav-ctrl-active.png';
 import sfNavCtrl from '../assets/icons/sf-nav-ctrl.png';
+import sfNavDeviceActive from '../assets/icons/sf-nav-device-active.png';
 import sfNavDevice from '../assets/icons/sf-nav-device.png';
+import sfNavPersonaActive from '../assets/icons/sf-nav-persona-active.png';
 import sfNavPersona from '../assets/icons/sf-nav-persona.png';
+import sfNavPovActive from '../assets/icons/sf-nav-pov-active.png';
 import sfNavPov from '../assets/icons/sf-nav-pov.png';
+import sfNavWorldbookActive from '../assets/icons/sf-nav-worldbook-active.png';
 import sfNavWorldbook from '../assets/icons/sf-nav-worldbook.png';
+import sfPaladin from '../assets/icons/sf-paladin.png';
 import sfPlus from '../assets/icons/sf-plus.png';
 import sfRight from '../assets/icons/sf-right.png';
 import sfSend from '../assets/icons/sf-send.png';
@@ -25,12 +32,18 @@ import sfWaveform from '../assets/icons/sf-waveform.png';
 import sfWizard from '../assets/icons/sf-wizard.png';
 
 export const sfIcons = {
+  mimikoBrand,
   sparkleBrass: sfSparkleBrass,
   navPov: sfNavPov,
+  navPovActive: sfNavPovActive,
   navCtrl: sfNavCtrl,
+  navCtrlActive: sfNavCtrlActive,
   navPersona: sfNavPersona,
+  navPersonaActive: sfNavPersonaActive,
   navWorldbook: sfNavWorldbook,
+  navWorldbookActive: sfNavWorldbookActive,
   navDevice: sfNavDevice,
+  navDeviceActive: sfNavDeviceActive,
   send: sfSend,
   dice: sfDice,
   mic: sfMic,
@@ -47,6 +60,7 @@ export const sfIcons = {
   bard: sfBard,
   wizard: sfWizard,
   tinkerer: sfTinkerer,
+  paladin: sfPaladin,
   codexDark: sfCodexDark,
   codexLight: sfCodexLight,
   bolt: sfBolt,

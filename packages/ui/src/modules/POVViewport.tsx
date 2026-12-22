@@ -29,9 +29,9 @@ export interface POVViewportProps {
   sidebarCollapsed?: boolean;
   webcamStatus?: string;
   cameraZoom?: number;
+  scenePose?: ScenePose;
   hopOffset?: number;
   gridCoord?: string;
-  scenePose?: ScenePose;
   activePersonaName?: string;
   latestNarrative?: string;
   toastText?: string | null;
@@ -50,8 +50,14 @@ export interface POVViewportProps {
 }
 
 interface PointerEventLike {
-  touches?: Array<{ clientX?: number; clientY?: number }>;
-  detail?: { x?: number; y?: number; deltaY?: number };
+  touches?: Array<{ clientX?: number; clientY?: number; x?: number; y?: number }>;
+  detail?: {
+    x?: number;
+    y?: number;
+    clientX?: number;
+    clientY?: number;
+    deltaY?: number;
+  };
   clientX?: number;
   clientY?: number;
   x?: number;
@@ -60,59 +66,31 @@ interface PointerEventLike {
   buttons?: number;
 }
 
-interface CompassTick {
-  deg: number;
-  label: string;
-  isCardinal: boolean;
-}
-
-const COMPASS_TICKS: CompassTick[] = (() => {
-  const ticks: CompassTick[] = [];
-  for (let deg = -90; deg <= 450; deg += 30) {
-    const norm = ((deg % 360) + 360) % 360;
-    let label = String(norm).padStart(3, '0');
-    let isCardinal = false;
-    if (norm === 0) {
-      label = 'N';
-      isCardinal = true;
-    } else if (norm === 90) {
-      label = 'E';
-      isCardinal = true;
-    } else if (norm === 180) {
-      label = 'S';
-      isCardinal = true;
-    } else if (norm === 270) {
-      label = 'W';
-      isCardinal = true;
-    }
-    ticks.push({ deg, label, isCardinal });
-  }
-  return ticks;
-})();
-
-const COMPASS_PX_PER_DEG = 1.4;
-const COMPASS_HALF_W = 92;
-const WHEEL_THROTTLE_MS = 95;
-
-function formatSigned(value: number): string {
-  const rounded = Math.round(value);
-  return rounded > 0 ? `+${rounded}°` : `${rounded}°`;
-}
-
 function readPointerCoords(
   event: PointerEventLike
 ): { x: number; y: number } | null {
   const touch = event?.touches?.[0];
-  const rawX = touch?.clientX ?? event?.detail?.x ?? event?.clientX ?? event?.x;
-  const rawY = touch?.clientY ?? event?.detail?.y ?? event?.clientY ?? event?.y;
-  if (typeof rawX !== 'number' || typeof rawY !== 'number') {
-    return null;
+  const x =
+    touch?.clientX ??
+    touch?.x ??
+    event?.detail?.x ??
+    event?.detail?.clientX ??
+    event?.clientX ??
+    event?.x;
+  const y =
+    touch?.clientY ??
+    touch?.y ??
+    event?.detail?.y ??
+    event?.detail?.clientY ??
+    event?.clientY ??
+    event?.y;
+  if (typeof x === 'number' && typeof y === 'number') {
+    return { x, y };
   }
-  if (!Number.isFinite(rawX) || !Number.isFinite(rawY)) {
-    return null;
-  }
-  return { x: rawX, y: rawY };
+  return null;
 }
+
+const WHEEL_THROTTLE_MS = 110;
 
 export function POVViewport({
   telemetry,
@@ -122,11 +100,9 @@ export function POVViewport({
   mobileProgress,
   sidebarCollapsed = false,
   webcamStatus,
+  scenePose = DEFAULT_SCENE_POSE,
   hopOffset = 0,
   gridCoord = 'D5',
-  scenePose = DEFAULT_SCENE_POSE,
-  activePersonaName,
-  latestNarrative,
   toastText,
   toastDice,
   toastTitle,
@@ -141,13 +117,12 @@ export function POVViewport({
   onWalkToLandmark,
   onQuickPrompt,
 }: POVViewportProps) {
-  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const isDraggingRef = useRef(false);
   const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
-  const isDraggingRef = useRef<boolean>(false);
-  const lastWheelTsRef = useRef<number>(0);
+  const lastWheelTsRef = useRef(0);
 
   const m = clampFloat(mobileProgress, 0, 1);
-  const isMobileNav = m > 0.5;
   const wideHudOpacity = clampFloat(1 - m * 1.4, 0, 1);
   const mobileHudOpacity = clampFloat((m - 0.3) * 1.45, 0, 1);
 
@@ -180,7 +155,11 @@ export function POVViewport({
       if (!isDraggingRef.current) {
         return;
       }
-      if (typeof event?.buttons === 'number' && event.buttons === 0 && !event?.touches?.length) {
+      if (
+        typeof event?.buttons === 'number' &&
+        event.buttons === 0 &&
+        !event?.touches?.length
+      ) {
         isDraggingRef.current = false;
         lastPointerRef.current = null;
         setIsDragging(false);
@@ -231,7 +210,7 @@ export function POVViewport({
   );
 
   const handleStopPointer = useCallback(() => {
-    // Prevents landmark tap/press from starting world drag.
+    // Prevents landmark tap from initiating drag.
   }, []);
 
   const worldMotionStyle = {
@@ -248,19 +227,9 @@ export function POVViewport({
       : 'transform 260ms cubic-bezier(0.23, 1, 0.32, 1)',
   };
 
-  const compassShiftX = COMPASS_HALF_W - heading * COMPASS_PX_PER_DEG;
-  const compassTop = viewportWidth < 1140 ? '38px' : '10px';
-
-  const navClusterStyle = isMobileNav
-    ? { bottom: '40px', right: '10px' }
-    : { top: '44px', right: '14px' };
-
-  const radarSelfLeft = `${((scenePose.x + 1) * 42 + 8).toFixed(1)}%`;
-  const radarSelfTop = `${((1 - scenePose.z) * 38 + 11).toFixed(1)}%`;
-
   const toastMaxW =
-    viewportWidth < 640 ? `${Math.max(220, viewportWidth - 48)}px` : '320px';
-  const toastTop = isMobileNav ? '14px' : '48px';
+    viewportWidth < 640 ? `${Math.max(220, viewportWidth - 48)}px` : '340px';
+  const toastTop = m > 0.5 ? '14px' : '54px';
 
   return (
     <view className="mmk-pov-outer">
@@ -288,7 +257,7 @@ export function POVViewport({
             mode="aspectFill"
           />
 
-          {/* Clickable Courtyard Landmark Beacons */}
+          {/* Refined In-Scene Landmark Pins */}
           {SCENE_LANDMARKS.map((lm) => {
             const isActive = gridCoord === lm.gridLabel;
             return (
@@ -316,52 +285,33 @@ export function POVViewport({
                 <view
                   className="mmk-landmark-pill"
                   style={{
-                    opacity: Number(clampFloat(1 - m * 1.1, 0, 1).toFixed(2)),
+                    opacity: Number(clampFloat(1 - m * 1.6, 0, 1).toFixed(2)),
                   }}
                 >
                   <text className="mmk-landmark-grid">{lm.gridLabel}</text>
-                  <text className="mmk-landmark-label">{lm.label}</text>
+                  <text className="mmk-landmark-label">{lm.shortLabel}</text>
                 </view>
               </view>
             );
           })}
         </view>
 
-        {/* Lower-42% Parallax Perspective Ground Grid */}
+        {/* Subtle lower-36% perspective ground-grid parallax */}
         <view className="mmk-pov-ground-plane">
           <view className="mmk-pov-ground-grid" style={groundMotionStyle}>
             <view className="mmk-ground-hline mmk-ground-hline-1" />
             <view className="mmk-ground-hline mmk-ground-hline-2" />
             <view className="mmk-ground-hline mmk-ground-hline-3" />
             <view className="mmk-ground-hline mmk-ground-hline-4" />
-            <view className="mmk-ground-hline mmk-ground-hline-5" />
-            <view className="mmk-ground-vline mmk-ground-vline-l3" />
             <view className="mmk-ground-vline mmk-ground-vline-l2" />
             <view className="mmk-ground-vline mmk-ground-vline-l1" />
             <view className="mmk-ground-vline mmk-ground-vline-c" />
             <view className="mmk-ground-vline mmk-ground-vline-r1" />
             <view className="mmk-ground-vline mmk-ground-vline-r2" />
-            <view className="mmk-ground-vline mmk-ground-vline-r3" />
           </view>
-          {viewportWidth >= 1020 ? (
-            <view
-              className="mmk-ground-underfoot"
-              style={{ opacity: Number(wideHudOpacity.toFixed(2)) }}
-            >
-              <text className="mmk-ground-underfoot-text">
-                {`GRID ${gridCoord} · ${terrainLabel}`}
-              </text>
-            </view>
-          ) : null}
         </view>
 
         <view className="mmk-pov-vignette mmk-pov-vignette-pass" />
-
-        {/* Editorial optical viewfinder corner brackets */}
-        <view className="mmk-vf-corner mmk-vf-tl" />
-        <view className="mmk-vf-corner mmk-vf-tr" />
-        <view className="mmk-vf-corner mmk-vf-bl" />
-        <view className="mmk-vf-corner mmk-vf-br" />
 
         {feedMode !== 'artwork' ? (
           <view className="mmk-pov-webcam-badge" bindtap={onToggleFeedMode}>
@@ -374,7 +324,7 @@ export function POVViewport({
           </view>
         ) : null}
 
-        {/* Wide Desktop/Tablet HUD: clean LIVE pill + subtle telemetry micro-tag */}
+        {/* Wide Clean Top Bar: LIVE pill + single unified Telemetry/Compass pill */}
         <view
           className="mmk-hud-top"
           style={{
@@ -394,211 +344,100 @@ export function POVViewport({
               {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId}`}
             </text>
             <text className="mmk-live-meta">
-              {`| ${telemetry.cameraLabel} · ${telemetry.resolution} |`}
+              {`| ${telemetry.cameraLabel} · ${telemetry.resolution}`}
             </text>
             <image
               className="mmk-sf-icon-batt"
               src={sfIcons.battery}
               mode="aspectFit"
             />
-            <text className="mmk-live-meta">{`${telemetry.batteryPercent}%`}</text>
+            <text className="mmk-live-meta-batt">{`${telemetry.batteryPercent}%`}</text>
           </view>
 
-          <view className="mmk-hud-telemetry-tag">
+          <view className="mmk-hud-telemetry-pill">
+            <image
+              className="mmk-hud-compass-ic"
+              src={sfIcons.compass}
+              mode="aspectFit"
+            />
             <text className="mmk-hud-telemetry-text">
-              {`GRID ${gridCoord}  ·  ${terrainLabel}  ·  HDG ${formatSigned(telemetry.yawAngle)}  ·  PITCH ${formatSigned(telemetry.pitchAngle)}`}
+              {`GRID ${gridCoord} · ${terrainLabel} · ${String(heading).padStart(3, '0')}°`}
             </text>
           </view>
         </view>
 
-        {/* Top-Center Dynamic Compass Tape (Wide) */}
+        {/* Sculptural Circular Gimbal Ring (Wide only; hidden on Mobile so POV stays clean) */}
         <view
-          className="mmk-compass-tape"
-          style={{
-            top: compassTop,
-            opacity: Number(wideHudOpacity.toFixed(2)),
-          }}
-        >
-          <view
-            className={
-              isDragging
-                ? 'mmk-compass-strip mmk-compass-strip-dragging'
-                : 'mmk-compass-strip'
-            }
-            style={{
-              transform: `translate(${compassShiftX.toFixed(1)}px, 0px)`,
-            }}
-          >
-            {COMPASS_TICKS.map((tick) => (
-              <view
-                key={tick.deg}
-                className="mmk-compass-tick"
-                style={{
-                  left: `${(tick.deg * COMPASS_PX_PER_DEG).toFixed(1)}px`,
-                }}
-              >
-                <view
-                  className={
-                    tick.isCardinal
-                      ? 'mmk-compass-tick-bar mmk-compass-tick-bar-cardinal'
-                      : 'mmk-compass-tick-bar'
-                  }
-                />
-                <text
-                  className={
-                    tick.isCardinal
-                      ? 'mmk-compass-tick-label mmk-compass-tick-label-cardinal'
-                      : 'mmk-compass-tick-label'
-                  }
-                >
-                  {tick.label}
-                </text>
-              </view>
-            ))}
-          </view>
-          <view className="mmk-compass-fade-l" />
-          <view className="mmk-compass-fade-r" />
-          <view className="mmk-compass-caret" />
-          <view className="mmk-compass-readout">
-            <text className="mmk-compass-readout-text">
-              {`${String(heading).padStart(3, '0')}°`}
-            </text>
-          </view>
-        </view>
-
-        {/* Single Persistent Walk Pad & Courtyard Mini-Radar */}
-        <view className="mmk-scene-nav-cluster" style={navClusterStyle}>
-          {!isMobileNav ? (
-            <view className="mmk-scene-radar">
-              <view className="mmk-radar-grid-h" />
-              <view className="mmk-radar-grid-v" />
-              <view className="mmk-radar-north">
-                <text className="mmk-radar-north-text">N</text>
-              </view>
-              {SCENE_LANDMARKS.map((lm) => {
-                const isActive = gridCoord === lm.gridLabel;
-                return (
-                  <view
-                    key={lm.id}
-                    className={
-                      isActive
-                        ? 'mmk-radar-landmark mmk-radar-landmark-active'
-                        : 'mmk-radar-landmark'
-                    }
-                    style={{
-                      left: `${((lm.pose.x + 1) * 42 + 8).toFixed(1)}%`,
-                      top: `${((1 - lm.pose.z) * 38 + 11).toFixed(1)}%`,
-                    }}
-                    bindtap={() => onWalkToLandmark?.(lm.id)}
-                  />
-                );
-              })}
-              <view
-                className="mmk-radar-self"
-                style={{
-                  left: radarSelfLeft,
-                  top: radarSelfTop,
-                }}
-              />
-            </view>
-          ) : null}
-
-          <view
-            className={
-              isMobileNav
-                ? 'mmk-walk-pad mmk-walk-pad-mobile'
-                : 'mmk-walk-pad mmk-walk-pad-wide'
-            }
-          >
-            <view className="mmk-walk-row">
-              <view
-                className="mmk-walk-btn"
-                data-testid="scene-move-forward"
-                bindtap={() => onMoveScene?.('forward')}
-              >
-                <text className="mmk-walk-btn-text">前</text>
-              </view>
-            </view>
-            <view className="mmk-walk-row">
-              <view
-                className="mmk-walk-btn"
-                data-testid="scene-move-left"
-                bindtap={() => onMoveScene?.('left')}
-              >
-                <text className="mmk-walk-btn-text">左</text>
-              </view>
-              <view
-                className="mmk-walk-btn mmk-walk-btn-center"
-                data-testid="scene-move-reset"
-                bindtap={onResetCamera}
-              >
-                <text className="mmk-walk-btn-center-text">D5</text>
-              </view>
-              <view
-                className="mmk-walk-btn"
-                data-testid="scene-move-right"
-                bindtap={() => onMoveScene?.('right')}
-              >
-                <text className="mmk-walk-btn-text">右</text>
-              </view>
-            </view>
-            <view className="mmk-walk-row">
-              <view
-                className="mmk-walk-btn"
-                data-testid="scene-move-backward"
-                bindtap={() => onMoveScene?.('backward')}
-              >
-                <text className="mmk-walk-btn-text">后</text>
-              </view>
-            </view>
-          </view>
-
-          {!isMobileNav ? (
-            <view className="mmk-scene-nav-hint">
-              <text className="mmk-scene-nav-hint-text">
-                WASD / 方向键 · 拖拽环视
-              </text>
-            </view>
-          ) : null}
-        </view>
-
-        {/* Bottom-Left Campaign Narrative & Quick-Action Ribbon (Wide) */}
-        <view
-          className="mmk-pov-narrative-strip"
+          className="mmk-gimbal-ring"
           style={{
             opacity: Number(wideHudOpacity.toFixed(2)),
             pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
           }}
         >
-          <view className="mmk-narrative-head">
-            <view className="mmk-narrative-persona-pill">
-              <view className="mmk-narrative-dot" />
-              <text className="mmk-narrative-persona-text">
-                {activePersonaName || '吟游诗人·贤者'}
-              </text>
-            </view>
-            <text className="mmk-narrative-coord">
-              {`${gridCoord} · ${terrainLabel}`}
-            </text>
+          <view
+            className="mmk-gimbal-btn mmk-gimbal-n"
+            data-testid="scene-move-forward"
+            bindtap={() => onMoveScene?.('forward')}
+          >
+            <image className="mmk-gimbal-ic" src={sfIcons.up} mode="aspectFit" />
           </view>
-          <text className="mmk-narrative-text">
-            {latestNarrative ||
-              '古井方向传来潮汐回响，点击地标或使用 WASD 靠近调查。'}
-          </text>
-          <view className="mmk-narrative-chips">
-            {SCENE_QUICK_PROMPTS.map((prompt) => (
-              <view
-                key={prompt}
-                className="mmk-narrative-chip"
-                bindtap={() => onQuickPrompt?.(prompt)}
-              >
-                <text className="mmk-narrative-chip-text">{prompt}</text>
-              </view>
-            ))}
+          <view
+            className="mmk-gimbal-btn mmk-gimbal-w"
+            data-testid="scene-move-left"
+            bindtap={() => onMoveScene?.('left')}
+          >
+            <image className="mmk-gimbal-ic" src={sfIcons.left} mode="aspectFit" />
+          </view>
+          <view
+            className="mmk-gimbal-center"
+            data-testid="scene-move-reset"
+            bindtap={onResetCamera}
+          >
+            <text className="mmk-gimbal-center-text">{gridCoord}</text>
+          </view>
+          <view
+            className="mmk-gimbal-btn mmk-gimbal-e"
+            data-testid="scene-move-right"
+            bindtap={() => onMoveScene?.('right')}
+          >
+            <image className="mmk-gimbal-ic" src={sfIcons.right} mode="aspectFit" />
+          </view>
+          <view
+            className="mmk-gimbal-btn mmk-gimbal-s"
+            data-testid="scene-move-backward"
+            bindtap={() => onMoveScene?.('backward')}
+          >
+            <image className="mmk-gimbal-ic" src={sfIcons.down} mode="aspectFit" />
           </view>
         </view>
 
-        {/* Mobile double-ring crosshair reticle with 4 inward ticks */}
+        {/* Airy Floating Quick-Action Pills (Wide only, right above CommandBar) */}
+        <view
+          className="mmk-pov-quick-pills"
+          style={{
+            opacity: Number(wideHudOpacity.toFixed(2)),
+            pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
+          }}
+        >
+          {SCENE_QUICK_PROMPTS.map((prompt, idx) => (
+            <view
+              key={prompt}
+              className="mmk-pov-quick-chip"
+              bindtap={() => onQuickPrompt?.(prompt)}
+            >
+              {idx === 0 ? (
+                <image
+                  className="mmk-pov-quick-ic"
+                  src={sfIcons.sparkleBrass}
+                  mode="aspectFit"
+                />
+              ) : null}
+              <text className="mmk-pov-quick-text">{prompt}</text>
+            </view>
+          ))}
+        </view>
+
+        {/* Mobile double-ring crosshair reticle */}
         <view
           className="mmk-reticle"
           style={{
@@ -653,7 +492,7 @@ export function POVViewport({
           <text className="mmk-hud-telemetry-text">{`GRID ${gridCoord}`}</text>
         </view>
 
-        {/* Editorial Polyhedral Dice Medallion Overlay */}
+        {/* Editorial Polyhedral Dice Medallion Showcase Overlay */}
         {showDiceMedallion && toastDice ? (
           <view
             className={[
@@ -663,14 +502,9 @@ export function POVViewport({
             ]
               .filter(Boolean)
               .join(' ')}
-            style={{ top: toastTop, left: '12px' }}
+            style={{ top: toastTop, left: '14px' }}
           >
             <view className="mmk-dice-badge">
-              <image
-                className="mmk-dice-badge-icon"
-                src={sfIcons.dice}
-                mode="aspectFit"
-              />
               <text className="mmk-dice-badge-val">{`${toastDice.value}`}</text>
             </view>
 
@@ -716,7 +550,7 @@ export function POVViewport({
             className="mmk-toast"
             style={{
               top: toastTop,
-              left: '12px',
+              left: '14px',
               maxWidth: toastMaxW,
             }}
             bindtap={onDismissToast}

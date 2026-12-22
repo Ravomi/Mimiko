@@ -23,13 +23,39 @@ const MOBILE_ITEMS: Array<{ id: MobileTab; label: string }> = [
 const WIDE_SECTIONS: Array<{
   id: WorkspaceSection;
   icon: string;
+  activeIcon: string;
   label: string;
 }> = [
-  { id: 'view', icon: sfIcons.navPov, label: '主视角' },
-  { id: 'control', icon: sfIcons.navCtrl, label: '战术与骰子' },
-  { id: 'personas', icon: sfIcons.navPersona, label: '人设工坊' },
-  { id: 'worldbooks', icon: sfIcons.navWorldbook, label: '世界书库' },
-  { id: 'device', icon: sfIcons.navDevice, label: '硬件诊断' },
+  {
+    id: 'view',
+    icon: sfIcons.navPov,
+    activeIcon: sfIcons.navPovActive,
+    label: '主视角',
+  },
+  {
+    id: 'control',
+    icon: sfIcons.navCtrl,
+    activeIcon: sfIcons.navCtrlActive,
+    label: '战术与骰子',
+  },
+  {
+    id: 'personas',
+    icon: sfIcons.navPersona,
+    activeIcon: sfIcons.navPersonaActive,
+    label: '人设工坊',
+  },
+  {
+    id: 'worldbooks',
+    icon: sfIcons.navWorldbook,
+    activeIcon: sfIcons.navWorldbookActive,
+    label: '世界书库',
+  },
+  {
+    id: 'device',
+    icon: sfIcons.navDevice,
+    activeIcon: sfIcons.navDeviceActive,
+    label: '硬件诊断',
+  },
 ];
 
 export function NavRail({
@@ -53,7 +79,7 @@ export function NavRail({
 
   return (
     <view className="mmk-nav-root">
-      {/* Wide vertical split rail: circular brass sparkle badge + SF Symbol capsule */}
+      {/* Wide vertical split rail: circular brass sparkle badge + outline/fill SF Symbol capsule */}
       <view
         className="mmk-nav-wide-layer"
         style={{
@@ -74,8 +100,8 @@ export function NavRail({
           bindtap={onBrandTap}
         >
           <image
-            className="mmk-sf-icon-lg"
-            src={sfIcons.sparkleBrass}
+            className="mmk-sf-icon-brand"
+            src={sfIcons.mimikoBrand}
             mode="aspectFit"
           />
         </view>
@@ -110,18 +136,11 @@ export function NavRail({
                     }
                   }}
                 >
-                  <view
-                    className={
-                      isActive
-                        ? 'mmk-rail-active-pip mmk-rail-active-pip-on'
-                        : 'mmk-rail-active-pip'
-                    }
-                  />
                   <image
                     className="mmk-sf-icon-nav"
-                    src={item.icon}
+                    src={isActive ? item.activeIcon : item.icon}
                     mode="aspectFit"
-                    style={{ opacity: isActive ? 1 : 0.42 }}
+                    style={{ opacity: isActive ? 1 : 0.72 }}
                   />
                 </view>
               );

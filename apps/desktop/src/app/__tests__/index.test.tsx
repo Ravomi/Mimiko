@@ -187,7 +187,9 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     fireEvent.tap(getByTestId('nav-personas'));
     expect(await findByText('角色卡与声纹工坊')).toBeInTheDocument();
     fireEvent.tap(getByTestId('persona-add-preset'));
-    expect(await findByText('圣武士·誓约者')).toBeInTheDocument();
+    expect(
+      (await findAllByText('圣武士·誓约者')).length
+    ).toBeGreaterThanOrEqual(1);
 
     // 3. Campaign Worldbook Grimoire
     fireEvent.tap(getByTestId('nav-worldbooks'));

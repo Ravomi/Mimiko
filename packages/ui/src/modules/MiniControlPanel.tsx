@@ -82,12 +82,9 @@ export function MiniControlPanel({
   const t = clampFloat(touchProgress, 0, 1);
   const wideOpacity = clampFloat(1 - t * 1.4, 0, 1);
   const touchOpacity = clampFloat((t - 0.25) * 1.35, 0, 1);
-  const isCompactHeader = panelWidth < 520;
+  const isCompactHeader = panelWidth < 400;
 
   const pitchPercent = ((telemetry.pitchAngle + 40) / 80) * 100;
-  const spdText = `SPD ${telemetry.speed}%`;
-  const pitchText = `PITCH ${telemetry.pitchAngle > 0 ? '+' : ''}${telemetry.pitchAngle}°`;
-  const hdgText = `HDG ${telemetry.yawAngle > 0 ? '+' : ''}${telemetry.yawAngle}°`;
 
   return (
     <view
@@ -97,7 +94,7 @@ export function MiniControlPanel({
           : 'mmk-card-fill mmk-ctrl-unified'
       }
     >
-      {/* Wide Desktop/Tablet 3x3 beveled keycap console */}
+      {/* Wide Desktop/Tablet 3x3 beveled tactile keycap console */}
       <view
         className="mmk-ctrl-wide-layer"
         style={{
@@ -107,66 +104,13 @@ export function MiniControlPanel({
       >
         <view className="mmk-ctrl-header-col">
           {isCompactHeader ? (
-            <view className="mmk-ctrl-title-stack">
-              <text className="mmk-ctrl-title">
-                智能微缩模型控制 (内置滚轮底盘 · 胸口镜头)
-              </text>
-              <view className="mmk-ctrl-sub-row">
-                <text className="mmk-ctrl-sub-block">Miniature Control</text>
-                <view className="mmk-ctrl-telem-row">
-                  <view className="mmk-ctrl-telem-pill mmk-ctrl-telem-pill-first">
-                    <text className="mmk-ctrl-telem-text">{spdText}</text>
-                  </view>
-                  <view
-                    className={
-                      telemetry.pitchAngle !== 0
-                        ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
-                        : 'mmk-ctrl-telem-pill'
-                    }
-                  >
-                    <text className="mmk-ctrl-telem-text">{pitchText}</text>
-                  </view>
-                  <view
-                    className={
-                      telemetry.yawAngle !== 0
-                        ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
-                        : 'mmk-ctrl-telem-pill'
-                    }
-                  >
-                    <text className="mmk-ctrl-telem-text">{hdgText}</text>
-                  </view>
-                </view>
-              </view>
-            </view>
+            <text className="mmk-ctrl-title">
+              微缩模型控制 · 底盘与镜头
+            </text>
           ) : (
-            <view className="mmk-ctrl-header-inline">
-              <text className="mmk-ctrl-title">
-                智能微缩模型控制 (内置滚轮底盘 · 胸口镜头) / Miniature Control
-              </text>
-              <view className="mmk-ctrl-telem-row">
-                <view className="mmk-ctrl-telem-pill mmk-ctrl-telem-pill-first">
-                  <text className="mmk-ctrl-telem-text">{spdText}</text>
-                </view>
-                <view
-                  className={
-                    telemetry.pitchAngle !== 0
-                      ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
-                      : 'mmk-ctrl-telem-pill'
-                  }
-                >
-                  <text className="mmk-ctrl-telem-text">{pitchText}</text>
-                </view>
-                <view
-                  className={
-                    telemetry.yawAngle !== 0
-                      ? 'mmk-ctrl-telem-pill mmk-ctrl-telem-pill-active'
-                      : 'mmk-ctrl-telem-pill'
-                  }
-                >
-                  <text className="mmk-ctrl-telem-text">{hdgText}</text>
-                </view>
-              </view>
-            </view>
+            <text className="mmk-ctrl-title">
+              智能微缩模型控制（内置滚轮底盘 · 胸口镜头）
+            </text>
           )}
         </view>
 
@@ -180,7 +124,7 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('forward')}
             >
-              <text className="mmk-ctrl-btn-text">前进</text>
+              <text className="mmk-ctrl-wide-btn-text">前进</text>
             </view>
             <view
               className={
@@ -190,7 +134,7 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('pitch')}
             >
-              <text className="mmk-ctrl-btn-text">俯仰</text>
+              <text className="mmk-ctrl-wide-btn-text">俯仰</text>
             </view>
             <view
               className="mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic"
@@ -201,7 +145,7 @@ export function MiniControlPanel({
                 src={sfIcons.dice}
                 mode="aspectFit"
               />
-              <text className="mmk-ctrl-btn-text">D20 骰子</text>
+              <text className="mmk-ctrl-wide-btn-text">D20 骰子</text>
             </view>
           </view>
 
@@ -214,7 +158,7 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('backward')}
             >
-              <text className="mmk-ctrl-btn-text">后退</text>
+              <text className="mmk-ctrl-wide-btn-text">后退</text>
             </view>
             <view
               className={
@@ -224,7 +168,7 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('yaw')}
             >
-              <text className="mmk-ctrl-btn-text">航向</text>
+              <text className="mmk-ctrl-wide-btn-text">航向</text>
             </view>
             <view
               className={
@@ -239,7 +183,7 @@ export function MiniControlPanel({
                 src={isListening ? sfIcons.waveform : sfIcons.mic}
                 mode="aspectFit"
               />
-              <text className="mmk-ctrl-btn-text">
+              <text className="mmk-ctrl-wide-btn-text">
                 {isListening ? '聆听中...' : '语音对话'}
               </text>
             </view>
@@ -257,13 +201,13 @@ export function MiniControlPanel({
                 className="mmk-turn-half mmk-turn-half-left"
                 bindtap={() => onAction('turn_left')}
               >
-                <text className="mmk-ctrl-btn-text">左/</text>
+                <text className="mmk-ctrl-wide-btn-text">左/</text>
               </view>
               <view
                 className="mmk-turn-half mmk-turn-half-right"
                 bindtap={() => onAction('turn_right')}
               >
-                <text className="mmk-ctrl-btn-text">右转</text>
+                <text className="mmk-ctrl-wide-btn-text">右转</text>
               </view>
             </view>
             <view
@@ -274,7 +218,7 @@ export function MiniControlPanel({
               }
               bindtap={() => onAction('hop')}
             >
-              <text className="mmk-ctrl-btn-text">轻蹦跳跃</text>
+              <text className="mmk-ctrl-wide-btn-text">轻蹦跳跃</text>
             </view>
             <view
               className={
@@ -284,7 +228,7 @@ export function MiniControlPanel({
               }
               bindtap={onInteract}
             >
-              <text className="mmk-ctrl-btn-text">互动反馈</text>
+              <text className="mmk-ctrl-wide-btn-text">互动反馈</text>
             </view>
           </view>
         </view>
@@ -300,7 +244,7 @@ export function MiniControlPanel({
         </view>
       </view>
 
-      {/* Mobile 9:16 3-zone touch layout with genuine Apple SF Symbol arrows */}
+      {/* Mobile 9:16 3-zone touch layout with crisp Apple SF chevrons */}
       <view
         className="mmk-ctrl-touch-layer"
         style={{
@@ -308,7 +252,7 @@ export function MiniControlPanel({
           pointerEvents: touchOpacity < 0.25 ? 'none' : 'auto',
         }}
       >
-        <text className="mmk-ctrl-title">微缩模型控制 (Miniature Control)</text>
+        <text className="mmk-ctrl-title">微缩模型控制</text>
 
         <view className="mmk-touch-zones">
           <view className="mmk-dpad">
