@@ -16,8 +16,9 @@ let activeStream: MediaStream | null = null;
 let camOverlay: HTMLVideoElement | null = null;
 
 function pushViewportSize() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
+  const rect = lynxView.getBoundingClientRect();
+  const w = Math.round(rect.width || window.innerWidth);
+  const h = Math.round(rect.height || window.innerHeight);
   lynxView.globalProps = {
     ...(lynxView.globalProps ?? {}),
     viewportWidth: w,
@@ -34,6 +35,10 @@ function pushViewportSize() {
 
 pushViewportSize();
 window.addEventListener('resize', pushViewportSize);
+if (typeof ResizeObserver !== 'undefined') {
+  const ro = new ResizeObserver(() => pushViewportSize());
+  ro.observe(lynxView);
+}
 
 function stopWebcam() {
   if (activeStream) {

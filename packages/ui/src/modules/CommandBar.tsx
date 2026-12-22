@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from '@lynx-js/react';
-import { QUICK_PROMPTS } from '@mimiko/core';
+import { QUICK_PROMPTS, clampFloat } from '@mimiko/core';
 
 export interface CommandBarProps {
   placeholder?: string;
-  showQuickPrompts?: boolean;
+  quickPromptProgress?: number;
   onSubmitPrompt: (text: string) => void;
 }
 
@@ -16,7 +16,10 @@ interface InputEventLike {
 function clearNativeCommandInput(inputId: string): void {
   'background only';
   try {
-    if (typeof lynx !== 'undefined' && typeof lynx.createSelectorQuery === 'function') {
+    if (
+      typeof lynx !== 'undefined' &&
+      typeof lynx.createSelectorQuery === 'function'
+    ) {
       lynx
         .createSelectorQuery()
         .select(`#${inputId}`)
@@ -30,12 +33,13 @@ function clearNativeCommandInput(inputId: string): void {
 
 export function CommandBar({
   placeholder = '输入指令或语音对话...',
-  showQuickPrompts = false,
+  quickPromptProgress = 0,
   onSubmitPrompt,
 }: CommandBarProps) {
   const [draft, setDraft] = useState('');
   const [inputVersion, setInputVersion] = useState(0);
   const promptIdxRef = useRef(0);
+  const p = clampFloat(quickPromptProgress, 0, 1);
 
   const handleInput = useCallback((event: InputEventLike) => {
     setDraft(event?.detail?.value ?? '');
@@ -73,19 +77,26 @@ export function CommandBar({
 
   return (
     <view className="mmk-cmd-wrap">
-      {showQuickPrompts ? (
-        <view className="mmk-quick-row">
-          {QUICK_PROMPTS.slice(0, 2).map((prompt) => (
-            <view
-              key={prompt}
-              className="mmk-quick-pill"
-              bindtap={() => onSubmitPrompt(prompt)}
-            >
-              <text className="mmk-quick-pill-text">{prompt}</text>
-            </view>
-          ))}
-        </view>
-      ) : null}
+      <view
+        className="mmk-quick-row"
+        style={{
+          height: `${(28 * p).toFixed(1)}px`,
+          marginBottom: `${(6 * p).toFixed(1)}px`,
+          opacity: Number(p.toFixed(2)),
+          overflow: 'hidden',
+          pointerEvents: p < 0.25 ? 'none' : 'auto',
+        }}
+      >
+        {QUICK_PROMPTS.slice(0, 2).map((prompt) => (
+          <view
+            key={prompt}
+            className="mmk-quick-pill"
+            bindtap={() => onSubmitPrompt(prompt)}
+          >
+            <text className="mmk-quick-pill-text">{prompt}</text>
+          </view>
+        ))}
+      </view>
 
       <view className="mmk-cmd-bar">
         <view className="mmk-cmd-icon" bindtap={handleSubmitTap}>

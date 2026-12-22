@@ -11,9 +11,13 @@
     "build:web": "pnpm --filter @mimiko/desktop build:web",
     "build:mobile": "pnpm --filter @mimiko/mobile build",
     "build": "pnpm build:web && pnpm build:desktop && pnpm build:mobile",
-    "test": "pnpm --filter @mimiko/core test && pnpm --filter @mimiko/desktop test"
+    "test": "pnpm --filter @mimiko/core test && pnpm --filter @mimiko/desktop test",
+    "lynx:agent": "agent-lynx"
   },
   "engines": {
     "node": "^22.18.0 || ^24.0.0 || ^26.0.0"
+  },
+  "devDependencies": {
+    "agent-lynx": "^0.16.8"
   }
 }

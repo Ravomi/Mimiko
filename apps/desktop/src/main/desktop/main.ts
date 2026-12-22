@@ -17,20 +17,34 @@ app.whenReady().then(() => {
   });
 
   let resizeTimer: ReturnType<typeof setTimeout> | null = null;
-  const pushSize = () => {
-    if (resizeTimer) {
-      clearTimeout(resizeTimer);
-    }
-    resizeTimer = setTimeout(() => {
-      try {
-        const [width, height] = win.getContentSize();
-        if (width > 0 && height > 0) {
-          win.sendGlobalEvent('mimiko:viewport-resize', { width, height });
-        }
-      } catch {
-        // Window may already be closing.
+  let lastPushAt = 0;
+
+  const emitViewportSize = () => {
+    try {
+      const [width, height] = win.getContentSize();
+      if (width > 0 && height > 0) {
+        lastPushAt = Date.now();
+        win.sendGlobalEvent('mimiko:viewport-resize', { width, height });
       }
-    }, 60);
+    } catch {
+      // Window may already be closing.
+    }
+  };
+
+  const pushSize = () => {
+    const elapsed = Date.now() - lastPushAt;
+    if (elapsed >= 16) {
+      if (resizeTimer) {
+        clearTimeout(resizeTimer);
+        resizeTimer = null;
+      }
+      emitViewportSize();
+    } else if (!resizeTimer) {
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        emitViewportSize();
+      }, 16 - elapsed);
+    }
   };
 
   win.on('resize', pushSize);

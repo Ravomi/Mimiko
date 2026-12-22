@@ -133,7 +133,7 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
     expect(await findByText(/LIVE · Mini-01/)).toBeInTheDocument();
   });
 
-  it('supports mobile D-Pad, voice toggle, and expanded tab detail views', async () => {
+  it('supports unified mobile controls, voice toggle, and expanded tab detail views', async () => {
     const { getByText, findByText, findAllByText } = render(
       <MimikoApp
         hostPlatform="mobile"
@@ -141,16 +141,16 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
       />
     );
 
-    fireEvent.tap(getByText('▲'));
+    fireEvent.tap(getByText('前进'));
     expect((await findAllByText('指令：前进')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('◀'));
+    fireEvent.tap(getByText('左转'));
     expect((await findAllByText('左转 -15°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('▶'));
+    fireEvent.tap(getByText('右转'));
     expect((await findAllByText('右转 0°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('▼'));
+    fireEvent.tap(getByText('后退'));
     expect((await findAllByText('指令：后退')).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.tap(getByText('人设'));
@@ -158,5 +158,26 @@ describe('Mimiko Desktop App — Full Interactivity', () => {
 
     fireEvent.tap(getByText('世界书'));
     expect(await findByText(/标签：/)).toBeInTheDocument();
+  });
+
+  it('keeps the same 6 shared cards mounted across Desktop, Tablet, and Mobile viewports', () => {
+    const viewports = [
+      { width: 1280, height: 720 },
+      { width: 900, height: 675 },
+      { width: 390, height: 844 },
+    ];
+
+    for (const vp of viewports) {
+      const { getByText, unmount } = render(
+        <MimikoApp hostPlatform="desktop" initialViewport={vp} />
+      );
+      expect(getByText(/LIVE · Mini-01/)).toBeInTheDocument();
+      expect(getByText('前进')).toBeInTheDocument();
+      expect(getByText('吟游诗人·贤者')).toBeInTheDocument();
+      expect(getByText('费伦大陆')).toBeInTheDocument();
+      expect(getByText('幽暗地域')).toBeInTheDocument();
+      expect(getByText('发送')).toBeInTheDocument();
+      unmount();
+    }
   });
 });

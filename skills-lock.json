@@ -1,5 +1,19 @@
 {
   "skills": {
+    "agent-lynx": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "1fbb8afedf6318928006edfb4bb09d1ce7a3c848ed1c9d72b6381e904acdd21e",
+      "skillPath": "skills/agent-lynx/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-a2ui": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "e5528fb51106c65b34fd231a3daaf6c1e64d3db727ebba00874c69db28efb041",
+      "skillPath": "skills/lynx-a2ui/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
     "lynx-api-docs": {
       "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
       "computedHash": "ce03dc42474ef732013f5f26119e5ec7630eef37034eff902cbaac339b4054b3",
@@ -14,10 +28,66 @@
       "source": "lynx-community/skills",
       "sourceType": "github"
     },
+    "lynx-debug-info-remapping": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "0d73b7d45d421fcacc033aa9fe5081075268fbc253773aab6ab4f77670464fdc",
+      "skillPath": "skills/lynx-debug-info-remapping/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
     "lynx-devtool": {
       "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
       "computedHash": "fe847df0b8a2e86f1806848e51bc21343abc01d98a34f9761052ad787ee60b74",
       "skillPath": "skills/lynx-devtool/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-openui": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "539e66ed3a12f3f7a04cee9aadd78173c665ff7949bc8c5bf08531d46bb500f9",
+      "skillPath": "skills/lynx-openui/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-recorder": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "3397451780f8114bf860541402b5f4e11a00eb0484870d81d6b952ef5866a52b",
+      "skillPath": "skills/lynx-recorder/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-recorder-fixture": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "6afd050613cda3b06e5bceacc24fa278bce9958e5d1203d8a36b3f24c0c8acef",
+      "skillPath": "skills/lynx-recorder-fixture/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-simulator": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "6609af4c11a0bedede7190d6823066ea2ba8afb787fa062b06b149c170289fe5",
+      "skillPath": "skills/lynx-simulator/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-tasm-codec": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "a8ec361d70990e20f154c7e8e547386619ceff4c5ec750cd098e7138c849ae9c",
+      "skillPath": "skills/lynx-tasm-codec/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-trace-analysis": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "898affbe35e7ad4a03a6330ff876ca080ceaec4f269d6973cb758d1b9763d0eb",
+      "skillPath": "skills/lynx-trace-analysis/SKILL.md",
+      "source": "lynx-community/skills",
+      "sourceType": "github"
+    },
+    "lynx-trace-record": {
+      "commit": "ccf86714f6e240dbe14ebb2c32543baa89ec67b7",
+      "computedHash": "637f6a263c1b6b775d5bcc0c0dc9845f13f5787f1da7efb35f349cd3cb9129af",
+      "skillPath": "skills/lynx-trace-record/SKILL.md",
       "source": "lynx-community/skills",
       "sourceType": "github"
     },

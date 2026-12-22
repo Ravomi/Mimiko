@@ -3,6 +3,7 @@ import {
   DEFAULT_PERSONAS,
   DEFAULT_WORLDBOOKS,
   INITIAL_TELEMETRY,
+  computeStageLayout,
   createMockAiOrchestrator,
   createMockDeviceBridge,
   resolveBreakpoint,
@@ -16,6 +17,7 @@ import type {
   MiniAction,
   MobileTab,
   Persona,
+  StageBox,
   TelemetryState,
   VideoFeedMode,
 } from '@mimiko/core';
@@ -100,12 +102,18 @@ function getInitialViewport(): { width: number; height: number } {
   return { width: 1280, height: 720 };
 }
 
-const MOBILE_TABS: Array<{ id: MobileTab; label: string }> = [
-  { id: 'view', label: '视角' },
-  { id: 'control', label: '控制' },
-  { id: 'personas', label: '人设' },
-  { id: 'worldbooks', label: '世界书' },
-];
+function boxToStyle(box: StageBox) {
+  return {
+    left: `${box.left.toFixed(1)}px`,
+    top: `${box.top.toFixed(1)}px`,
+    width: `${box.width.toFixed(1)}px`,
+    height: `${box.height.toFixed(1)}px`,
+    borderRadius: `${box.borderRadius.toFixed(1)}px`,
+    opacity: Number(box.opacity.toFixed(3)),
+    zIndex: box.zIndex,
+    pointerEvents: (box.opacity < 0.05 ? 'none' : 'auto') as 'none' | 'auto',
+  };
+}
 
 export function MimikoApp({
   hostPlatform = 'desktop',
@@ -178,8 +186,8 @@ export function MimikoApp({
       ) {
         setViewport((prev) => {
           if (
-            Math.abs(prev.width - data.width!) < 4 &&
-            Math.abs(prev.height - data.height!) < 4
+            Math.abs(prev.width - data.width!) < 1 &&
+            Math.abs(prev.height - data.height!) < 1
           ) {
             return prev;
           }
@@ -201,7 +209,7 @@ export function MimikoApp({
     const h = event?.detail?.height;
     if (typeof w === 'number' && w > 0 && typeof h === 'number' && h > 0) {
       setViewport((prev) => {
-        if (Math.abs(prev.width - w) < 4 && Math.abs(prev.height - h) < 4) {
+        if (Math.abs(prev.width - w) < 1 && Math.abs(prev.height - h) < 1) {
           return prev;
         }
         return { width: w, height: h };
@@ -380,7 +388,9 @@ export function MimikoApp({
     setSidebarCollapsed(false);
     setToastDice(null);
     setToastTitle('Mimiko v0.1.0');
-    setToastText(`当前宿主：${hostPlatform.toUpperCase()} · ${mode.toUpperCase()} 布局已就绪`);
+    setToastText(
+      `当前宿主：${hostPlatform.toUpperCase()} · ${mode.toUpperCase()} 布局已就绪`
+    );
   }, [hostPlatform, mode]);
 
   const handleToggleSidebar = useCallback(() => {
@@ -432,41 +442,37 @@ export function MimikoApp({
     setToastDice(null);
   }, []);
 
-  const showMobileControl = mobileTab === 'view' || mobileTab === 'control';
-  const showMobilePersonas = mobileTab === 'view' || mobileTab === 'personas';
-  const showMobileWorldbooks =
-    mobileTab === 'view' || mobileTab === 'worldbooks';
-  const compactMobile = mode === 'mobile' && viewport.height < 720;
+  const stage = useMemo(
+    () =>
+      computeStageLayout({
+        width: viewport.width,
+        height: viewport.height,
+        sidebarCollapsed,
+        mobileTab,
+      }),
+    [viewport.width, viewport.height, sidebarCollapsed, mobileTab]
+  );
+
+  const isMobileRegime = stage.tabletToMobile > 0.6;
+  const detailedPersonas = isMobileRegime && mobileTab === 'personas';
+  const detailedWorldbooks = isMobileRegime && mobileTab === 'worldbooks';
 
   return (
     <view className="mmk-root" bindlayoutchange={handleLayoutChange}>
-      {mode === 'mobile' ? (
-        <view className="mmk-shell-mobile">
-          <view className="mmk-mobile-topbar">
-            <view className="mmk-live-pill" bindtap={handleToggleLive}>
-              <view
-                className={
-                  telemetry.isLive
-                    ? 'mmk-live-dot'
-                    : 'mmk-live-dot mmk-live-dot-off'
-                }
-              />
-              <text className="mmk-live-text">
-                {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId} · 格位 ${gridCoord}`}
-              </text>
-            </view>
-            <text className="mmk-live-meta">{`${telemetry.batteryPercent}%`}</text>
-          </view>
-
+      <view className="mmk-stage">
+        <view
+          className="mmk-stage-card mmk-stage-card-pov"
+          style={boxToStyle(stage.boxes.pov)}
+        >
           <POVViewport
             telemetry={telemetry}
             feedMode={feedMode}
+            viewportWidth={viewport.width}
+            mobileProgress={stage.tabletToMobile}
             webcamStatus={webcamStatus}
             cameraZoom={cameraZoom}
             hopOffset={hopOffset}
             gridCoord={gridCoord}
-            isMobile
-            compactMobile={compactMobile}
             toastTitle={toastTitle}
             toastText={toastText}
             toastDice={toastDice}
@@ -474,92 +480,16 @@ export function MimikoApp({
             onToggleFeedMode={handleToggleFeedMode}
             onDismissToast={handleDismissToast}
           />
-
-          <scroll-view scroll-y className="mmk-mobile-body">
-            {showMobileControl ? (
-              <MiniControlPanel
-                variant="touch"
-                telemetry={telemetry}
-                activeAction={activeAction}
-                focused={mobileTab === 'control'}
-                isListening={isListening}
-                onAction={handleAction}
-                onRollD20={handleRollD20}
-                onToggleVoice={handleToggleVoice}
-                onInteract={handleInteract}
-                onChangeSpeed={handleSpeedChange}
-                onChangePitch={handlePitchChange}
-              />
-            ) : null}
-
-            {showMobilePersonas ? (
-              <PersonaPanel
-                personas={personas}
-                activePersonaId={activePersonaId}
-                horizontal
-                detailed={mobileTab === 'personas'}
-                focused={mobileTab === 'personas'}
-                onSelectPersona={handleSelectPersona}
-                onCyclePersona={handleCyclePersona}
-              />
-            ) : null}
-
-            {showMobileWorldbooks ? (
-              <WorldbookDeck
-                entries={DEFAULT_WORLDBOOKS}
-                activeId={activeWorldbookId}
-                horizontal
-                detailed={mobileTab === 'worldbooks'}
-                focused={mobileTab === 'worldbooks'}
-                onSelectEntry={handleSelectWorldbook}
-                onCycleEntry={handleCycleWorldbook}
-              />
-            ) : null}
-
-            <view style={{ height: '12px' }} />
-          </scroll-view>
-
-          <view className="mmk-mobile-cmd">
-            <CommandBar
-              placeholder="输入或语音指令对话..."
-              onSubmitPrompt={handleSubmitPrompt}
-            />
-          </view>
-
-          <view className="mmk-tabbar">
-            {MOBILE_TABS.map((tab) => {
-              const isActive = mobileTab === tab.id;
-              return (
-                <view
-                  key={tab.id}
-                  className="mmk-tab"
-                  bindtap={() => setMobileTab(tab.id)}
-                >
-                  <text
-                    className={
-                      isActive
-                        ? 'mmk-tab-text mmk-tab-text-active'
-                        : 'mmk-tab-text'
-                    }
-                  >
-                    {tab.label}
-                  </text>
-                  <view
-                    className={
-                      isActive
-                        ? 'mmk-tab-indicator'
-                        : 'mmk-tab-indicator mmk-tab-indicator-off'
-                    }
-                  />
-                </view>
-              );
-            })}
-          </view>
         </view>
-      ) : (
-        <view className="mmk-shell-wide">
+
+        <view
+          className="mmk-stage-card mmk-stage-card-nav"
+          style={boxToStyle(stage.boxes.nav)}
+        >
           <NavRail
-            compact={mode === 'tablet'}
+            width={stage.boxes.nav.width}
+            height={stage.boxes.nav.height}
+            mobileProgress={stage.tabletToMobile}
             sidebarCollapsed={sidebarCollapsed}
             activeTab={mobileTab}
             onSelectTab={setMobileTab}
@@ -567,98 +497,72 @@ export function MimikoApp({
             onToggleSidebar={handleToggleSidebar}
             onCyclePersona={handleCyclePersona}
           />
-
-          <view className="mmk-center">
-            <POVViewport
-              telemetry={telemetry}
-              feedMode={feedMode}
-              webcamStatus={webcamStatus}
-              cameraZoom={cameraZoom}
-              hopOffset={hopOffset}
-              gridCoord={gridCoord}
-              toastTitle={toastTitle}
-              toastText={toastText}
-              toastDice={toastDice}
-              onToggleLive={handleToggleLive}
-              onToggleFeedMode={handleToggleFeedMode}
-              onDismissToast={handleDismissToast}
-            >
-              <view
-                className={
-                  mode === 'tablet'
-                    ? 'mmk-float-bottom-left mmk-float-bottom-left-tablet'
-                    : 'mmk-float-bottom-left'
-                }
-              >
-                <CommandBar
-                  showQuickPrompts={mode === 'desktop'}
-                  placeholder="输入指令或语音对话..."
-                  onSubmitPrompt={handleSubmitPrompt}
-                />
-              </view>
-
-              {mode === 'desktop' ? (
-                <view className="mmk-float-bottom-right">
-                  <MiniControlPanel
-                    variant="floating"
-                    telemetry={telemetry}
-                    activeAction={activeAction}
-                    focused={mobileTab === 'control'}
-                    isListening={isListening}
-                    onAction={handleAction}
-                    onRollD20={handleRollD20}
-                    onToggleVoice={handleToggleVoice}
-                    onInteract={handleInteract}
-                    onChangeSpeed={handleSpeedChange}
-                    onChangePitch={handlePitchChange}
-                  />
-                </view>
-              ) : null}
-            </POVViewport>
-
-            {mode === 'tablet' ? (
-              <MiniControlPanel
-                variant="docked"
-                telemetry={telemetry}
-                activeAction={activeAction}
-                focused={mobileTab === 'control'}
-                isListening={isListening}
-                onAction={handleAction}
-                onRollD20={handleRollD20}
-                onToggleVoice={handleToggleVoice}
-                onInteract={handleInteract}
-                onChangeSpeed={handleSpeedChange}
-                onChangePitch={handlePitchChange}
-              />
-            ) : null}
-          </view>
-
-          {!sidebarCollapsed ? (
-            <view
-              className={
-                mode === 'tablet'
-                  ? 'mmk-sidebar mmk-sidebar-tablet'
-                  : 'mmk-sidebar'
-              }
-            >
-              <PersonaPanel
-                personas={personas}
-                activePersonaId={activePersonaId}
-                focused={mobileTab === 'personas'}
-                onSelectPersona={handleSelectPersona}
-                onCyclePersona={handleCyclePersona}
-              />
-              <WorldbookDeck
-                entries={DEFAULT_WORLDBOOKS}
-                activeId={activeWorldbookId}
-                focused={mobileTab === 'worldbooks'}
-                onSelectEntry={handleSelectWorldbook}
-                onCycleEntry={handleCycleWorldbook}
-              />
-            </view>
-          ) : null}
         </view>
-      )}
+
+        <view
+          className="mmk-stage-card mmk-stage-card-ctrl"
+          style={boxToStyle(stage.boxes.ctrl)}
+        >
+          <MiniControlPanel
+            telemetry={telemetry}
+            activeAction={activeAction}
+            compactProgress={stage.tabletToMobile}
+            focused={mobileTab === 'control'}
+            isListening={isListening}
+            onAction={handleAction}
+            onRollD20={handleRollD20}
+            onToggleVoice={handleToggleVoice}
+            onInteract={handleInteract}
+            onChangeSpeed={handleSpeedChange}
+            onChangePitch={handlePitchChange}
+          />
+        </view>
+
+        <view
+          className="mmk-stage-card mmk-stage-card-personas"
+          style={boxToStyle(stage.boxes.personas)}
+        >
+          <PersonaPanel
+            personas={personas}
+            activePersonaId={activePersonaId}
+            panelWidth={stage.boxes.personas.width}
+            panelHeight={stage.boxes.personas.height}
+            horizontalProgress={stage.horizontalCardsProgress}
+            detailed={detailedPersonas}
+            focused={mobileTab === 'personas'}
+            onSelectPersona={handleSelectPersona}
+            onCyclePersona={handleCyclePersona}
+          />
+        </view>
+
+        <view
+          className="mmk-stage-card mmk-stage-card-worldbooks"
+          style={boxToStyle(stage.boxes.worldbooks)}
+        >
+          <WorldbookDeck
+            entries={DEFAULT_WORLDBOOKS}
+            activeId={activeWorldbookId}
+            panelWidth={stage.boxes.worldbooks.width}
+            panelHeight={stage.boxes.worldbooks.height}
+            horizontalProgress={stage.horizontalCardsProgress}
+            detailed={detailedWorldbooks}
+            focused={mobileTab === 'worldbooks'}
+            onSelectEntry={handleSelectWorldbook}
+            onCycleEntry={handleCycleWorldbook}
+          />
+        </view>
+
+        <view
+          className="mmk-stage-card mmk-stage-card-cmd"
+          style={boxToStyle(stage.boxes.cmd)}
+        >
+          <CommandBar
+            quickPromptProgress={stage.quickPromptProgress}
+            placeholder="输入指令或语音对话..."
+            onSubmitPrompt={handleSubmitPrompt}
+          />
+        </view>
+      </view>
     </view>
   );
 }

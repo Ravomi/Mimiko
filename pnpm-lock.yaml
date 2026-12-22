@@ -183,7 +183,11 @@ settings:
 
 importers:
 
-  .: {}
+  .:
+    devDependencies:
+      agent-lynx:
+        specifier: ^0.16.8
+        version: 0.16.8
 
   apps/desktop:
     dependencies:
@@ -604,6 +608,10 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
+  '@lynx-js/devtool-connector@0.21.3':
+    resolution: {integrity: sha512-V7kvedBmKrqHkoy9SMrcidRnebYESx6SFUj0xePhVbS5Pg92E85yZBHY+I2vmr+hu+KLQqicYUb2v843k/Muxw==}
+    engines: {node: '>=22.16.0'}
+
   '@lynx-js/internal-preact@11.0.0-rc.1-20261204064228-0223bd3':
     resolution: {integrity: sha512-QfinSEUWJLU4Mi4msmxRJ33rKoOeNsiLuJXxVuIuksB0dT5vw72CAi5qKx9AW96dcF6wC+QdmgFeww2J+4re3A==}
     peerDependencies:
@@ -753,6 +761,10 @@ packages:
   '@lynx-js/template-webpack-plugin@0.17.0':
     resolution: {integrity: sha512-sJzrAsiCw/LMz7cAS/XMCBGNLvH8U84kqajlNJ9prQGv/AxjYSWgSkDq4Hhq71JpRDYwrhTGZEnsli7z7sK+YA==}
     engines: {node: ^18.14 || >=19.4}
+
+  '@lynx-js/trace-processor@0.0.1':
+    resolution: {integrity: sha512-Zyl74cKi+BDggeXroLQG4frbBuiQ0DB0yH0C3pMkUHWv17abWTdJ2mw/H9Cd1QiIr+aQHn1U2SRtsrbkmWMtJw==}
+    engines: {node: '>=18'}
 
   '@lynx-js/type-config@4.5.0':
     resolution: {integrity: sha512-kehe++ix2uQpdKyjTU03FNM8xSXFmaIRTX4tlcG+C+kKO9xMVOe3R1X5MOHm7jxxg+MFqybdS6Koctf/olE8Og==}
@@ -1379,6 +1391,24 @@ packages:
   '@xtuc/long@4.2.2':
     resolution: {integrity: sha512-NuHqBY1PB/D8xU6s/thBgOAiAP7HOYDQ32+BFZILJ8ivkUkAHQnWfn6WhL79Owj1qmUnoN/YPhktdIoucipkAQ==}
 
+  '@yume-chan/adb@3.0.0-beta.5':
+    resolution: {integrity: sha512-Uv1BuqSO+O1sDGewEd5uH2/3wmOM44RXK4Fz7l/aExTY993n9POw5CaY8crKxYFGFrB74oCHDQCgMKalGjTgVQ==}
+
+  '@yume-chan/async@4.2.2':
+    resolution: {integrity: sha512-sF4nd/GZKgLVhACPHW2KY6JBiFXVVLZtCy+P42XTM5LPBy57+hj4+jumdEUr46f+MUOQhe8eyiuB1P6QOew/xQ==}
+
+  '@yume-chan/event@3.0.0-beta.5':
+    resolution: {integrity: sha512-Tnb7G5MzvXLkoXqt5ngiea2azKd7GOU28TS4DDSEikjf50w90LU6hNilEttHUctLEA8663CHG+I/dD0CzVIukg==}
+
+  '@yume-chan/no-data-view@3.0.0-beta.5':
+    resolution: {integrity: sha512-d3m1BhYrZL586dvbSlnV1Ri0mdf3sIpkonuKOUQcw9A9/jgANZsgbRf5urj9EgqpLl1ofIK7ueN22R3FBL3OcQ==}
+
+  '@yume-chan/stream-extra@3.0.0-beta.5':
+    resolution: {integrity: sha512-Ruf6yYLICPX+aNvqCFTOcKLteHreuRxKTbMe6kejFiimbXRwLHq9uQQkUji6A/MtlfSioAhNvpFsUWNzxLMnaA==}
+
+  '@yume-chan/struct@3.0.0-beta.5':
+    resolution: {integrity: sha512-ICN3isMo/T2x57R2UzQGBLpPVFx0UOlDqyaMvYWPTRwAte1PKsAyxS3VmgoJvMWGyxjRVvtk4VaQNYWdlSK4/g==}
+
   abbrev@4.0.0:
     resolution: {integrity: sha512-a1wflyaL0tHtJSmLSOVybYhy22vRih4eduhhrkcjgrWGnRfrZtovJ2FRjxuTtkkj47O/baf0R86QU5OuYpz8fA==}
     engines: {node: ^20.17.0 || >=22.9.0}
@@ -1391,6 +1421,11 @@ packages:
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
     engines: {node: '>= 14'}
+
+  agent-lynx@0.16.8:
+    resolution: {integrity: sha512-wK26KgEhx9x7czyfHCInLB3d3JB6EUBmJUygv5qkLieLJ0k6kL60IzykS1PD7kwRSMrbVsiH/Tx2D4weXmI8sg==}
+    engines: {node: '>=22.16.0'}
+    hasBin: true
 
   ajv-formats@3.0.1:
     resolution: {integrity: sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==}
@@ -2044,6 +2079,9 @@ packages:
   ignore-walk@8.0.0:
     resolution: {integrity: sha512-FCeMZT4NiRQGh+YkeKMtWrOmBgWjHjMJ26WQWrRQyoyzqevdaGSakUaJW5xQYmjLlUVk2qUnCjYVBax9EKKg8A==}
     engines: {node: ^20.17.0 || >=22.9.0}
+
+  immer@10.2.0:
+    resolution: {integrity: sha512-d/+XTN3zfODyjr89gM3mPq1WNX2B8pYsu7eORitdwyA2sBubnTl3laYlBk4sXY5FUa5qTZGBDPJICVbvqzjlbw==}
 
   indent-string@4.0.0:
     resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}
@@ -3547,6 +3585,11 @@ snapshots:
 
   '@lynx-js/debug-metadata@0.1.0': {}
 
+  '@lynx-js/devtool-connector@0.21.3':
+    dependencies:
+      '@lynx-js/debug-metadata': 0.1.0
+      '@yume-chan/adb': 3.0.0-beta.5
+
   '@lynx-js/internal-preact@11.0.0-rc.1-20261204064228-0223bd3': {}
 
   '@lynx-js/lynx-core@0.1.4': {}
@@ -3794,6 +3837,10 @@ snapshots:
       - '@lynx-js/animax'
       - '@lynx-js/lynx-core'
       - tslib
+
+  '@lynx-js/trace-processor@0.0.1':
+    dependencies:
+      immer: 10.2.0
 
   '@lynx-js/type-config@4.5.0': {}
 
@@ -4434,11 +4481,42 @@ snapshots:
 
   '@xtuc/long@4.2.2': {}
 
+  '@yume-chan/adb@3.0.0-beta.5':
+    dependencies:
+      '@yume-chan/async': 4.2.2
+      '@yume-chan/event': 3.0.0-beta.5
+      '@yume-chan/no-data-view': 3.0.0-beta.5
+      '@yume-chan/stream-extra': 3.0.0-beta.5
+      '@yume-chan/struct': 3.0.0-beta.5
+
+  '@yume-chan/async@4.2.2': {}
+
+  '@yume-chan/event@3.0.0-beta.5':
+    dependencies:
+      '@yume-chan/async': 4.2.2
+
+  '@yume-chan/no-data-view@3.0.0-beta.5': {}
+
+  '@yume-chan/stream-extra@3.0.0-beta.5':
+    dependencies:
+      '@yume-chan/async': 4.2.2
+      '@yume-chan/struct': 3.0.0-beta.5
+
+  '@yume-chan/struct@3.0.0-beta.5':
+    dependencies:
+      '@yume-chan/async': 4.2.2
+      '@yume-chan/no-data-view': 3.0.0-beta.5
+
   abbrev@4.0.0: {}
 
   acorn@8.19.2: {}
 
   agent-base@7.1.4: {}
+
+  agent-lynx@0.16.8:
+    dependencies:
+      '@lynx-js/devtool-connector': 0.21.3
+      '@lynx-js/trace-processor': 0.0.1
 
   ajv-formats@3.0.1(ajv@8.20.0):
     optionalDependencies:
@@ -5177,6 +5255,8 @@ snapshots:
   ignore-walk@8.0.0:
     dependencies:
       minimatch: 10.2.6
+
+  immer@10.2.0: {}
 
   indent-string@4.0.0: {}
 
