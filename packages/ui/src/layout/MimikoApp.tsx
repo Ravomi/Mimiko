@@ -133,7 +133,15 @@ export function MimikoApp({
   const [mobileTab, setMobileTab] = useState<MobileTab>('view');
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [isListening, setIsListening] = useState<boolean>(false);
+  const [gridPos, setGridPos] = useState<{ col: number; row: number }>({
+    col: 3,
+    row: 5,
+  });
+  const [cameraZoom, setCameraZoom] = useState<number>(1.0);
+  const [hopOffset, setHopOffset] = useState<number>(0);
+  const hopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [feedMode, setFeedMode] = useState<VideoFeedMode>('artwork');
+  const gridCoord = `${'ABCDEFGH'[gridPos.col] || 'D'}${gridPos.row}`;
   const feedModeRef = useRef<VideoFeedMode>('artwork');
   const [webcamStatus, setWebcamStatus] = useState<string>('');
   const [toastTitle, setToastTitle] = useState<string | undefined>(undefined);
@@ -182,6 +190,9 @@ export function MimikoApp({
     emitter.addListener('mimiko:viewport-resize', onResize);
     return () => {
       emitter.removeListener?.('mimiko:viewport-resize', onResize);
+      if (hopTimerRef.current) {
+        clearTimeout(hopTimerRef.current);
+      }
     };
   }, []);
 
@@ -222,6 +233,27 @@ export function MimikoApp({
       setActiveAction(action);
       const next = await deviceBridge.sendAction(action);
       setTelemetry(next);
+
+      if (action === 'forward') {
+        setGridPos((p) => ({ col: p.col, row: Math.max(1, p.row - 1) }));
+        setCameraZoom((z) => Math.min(1.22, Number((z + 0.04).toFixed(2))));
+      } else if (action === 'backward') {
+        setGridPos((p) => ({ col: p.col, row: Math.min(8, p.row + 1) }));
+        setCameraZoom((z) => Math.max(1.0, Number((z - 0.04).toFixed(2))));
+      } else if (action === 'turn_left') {
+        setGridPos((p) => ({ col: Math.max(0, p.col - 1), row: p.row }));
+      } else if (action === 'turn_right') {
+        setGridPos((p) => ({ col: Math.min(7, p.col + 1), row: p.row }));
+      } else if (action === 'hop') {
+        setHopOffset(-10);
+        if (hopTimerRef.current) {
+          clearTimeout(hopTimerRef.current);
+        }
+        hopTimerRef.current = setTimeout(() => {
+          setHopOffset(0);
+        }, 220);
+      }
+
       setToastDice(null);
       setToastTitle(`Mini-01 · ${hostPlatform.toUpperCase()}`);
       setToastText(next.lastActionLabel || '指令已发送');
@@ -420,7 +452,7 @@ export function MimikoApp({
                 }
               />
               <text className="mmk-live-text">
-                {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId} · ${telemetry.resolution}`}
+                {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId} · 格位 ${gridCoord}`}
               </text>
             </view>
             <text className="mmk-live-meta">{`${telemetry.batteryPercent}%`}</text>
@@ -430,6 +462,9 @@ export function MimikoApp({
             telemetry={telemetry}
             feedMode={feedMode}
             webcamStatus={webcamStatus}
+            cameraZoom={cameraZoom}
+            hopOffset={hopOffset}
+            gridCoord={gridCoord}
             isMobile
             compactMobile={compactMobile}
             toastTitle={toastTitle}
@@ -538,6 +573,9 @@ export function MimikoApp({
               telemetry={telemetry}
               feedMode={feedMode}
               webcamStatus={webcamStatus}
+              cameraZoom={cameraZoom}
+              hopOffset={hopOffset}
+              gridCoord={gridCoord}
               toastTitle={toastTitle}
               toastText={toastText}
               toastDice={toastDice}

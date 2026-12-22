@@ -204,6 +204,7 @@
   position: absolute;
   top: 0px;
   left: 0px;
+  transition: transform 240ms ease-out;
 }
 
 .mmk-pov-vignette {
