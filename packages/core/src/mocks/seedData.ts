@@ -13,6 +13,7 @@ export const INITIAL_TELEMETRY: TelemetryState = {
   isLive: true,
   speed: 62,
   pitchAngle: 12,
+  yawAngle: 0,
   lastActionLabel: '待命就绪',
 };
 

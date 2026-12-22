@@ -7,8 +7,11 @@ export interface MiniControlPanelProps {
   telemetry: TelemetryState;
   activeAction: MiniAction | null;
   focused?: boolean;
+  isListening?: boolean;
   onAction: (action: MiniAction) => void;
   onRollD20: () => void;
+  onToggleVoice: () => void;
+  onInteract: () => void;
   onChangeSpeed: (speed: number) => void;
   onChangePitch: (angle: number) => void;
 }
@@ -16,38 +19,16 @@ export interface MiniControlPanelProps {
 const SLIDER_STEPS = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 const PITCH_STEPS = [-40, -30, -20, -10, 0, 10, 20, 30, 40];
 
-interface GridButtonItem {
-  key: string;
-  label: string;
-  action?: MiniAction;
-  isDice?: boolean;
-}
-
-const GRID_ROWS: GridButtonItem[][] = [
-  [
-    { key: 'forward', label: '前进', action: 'forward' },
-    { key: 'pitch', label: '俯仰', action: 'pitch' },
-    { key: 'dice', label: 'D20 骰子', isDice: true },
-  ],
-  [
-    { key: 'backward', label: '后退', action: 'backward' },
-    { key: 'yaw', label: '航向', action: 'yaw' },
-    { key: 'voice', label: '语音对话', action: 'voice_chat' },
-  ],
-  [
-    { key: 'turn', label: '左/右转', action: 'turn_left' },
-    { key: 'hop', label: '轻蹦跳跃', action: 'hop' },
-    { key: 'interact', label: '互动反馈', action: 'interact' },
-  ],
-];
-
 export function MiniControlPanel({
   variant,
   telemetry,
   activeAction,
   focused = false,
+  isListening = false,
   onAction,
   onRollD20,
+  onToggleVoice,
+  onInteract,
   onChangeSpeed,
   onChangePitch,
 }: MiniControlPanelProps) {
@@ -70,28 +51,54 @@ export function MiniControlPanel({
 
         <view className="mmk-touch-zones">
           <view className="mmk-dpad">
-            <view className="mmk-dpad-btn" bindtap={() => onAction('forward')}>
+            <view
+              className={
+                activeAction === 'forward'
+                  ? 'mmk-dpad-btn mmk-ctrl-btn-active'
+                  : 'mmk-dpad-btn'
+              }
+              bindtap={() => onAction('forward')}
+            >
               <text className="mmk-dpad-arrow">▲</text>
             </view>
             <view className="mmk-dpad-mid">
               <view
-                className="mmk-dpad-btn"
+                className={
+                  activeAction === 'turn_left'
+                    ? 'mmk-dpad-btn mmk-ctrl-btn-active'
+                    : 'mmk-dpad-btn'
+                }
                 bindtap={() => onAction('turn_left')}
               >
                 <text className="mmk-dpad-arrow">◀</text>
               </view>
               <view
-                className="mmk-dpad-center"
+                className={
+                  activeAction === 'hop'
+                    ? 'mmk-dpad-center mmk-ctrl-btn-active'
+                    : 'mmk-dpad-center'
+                }
                 bindtap={() => onAction('hop')}
               />
               <view
-                className="mmk-dpad-btn"
+                className={
+                  activeAction === 'turn_right'
+                    ? 'mmk-dpad-btn mmk-ctrl-btn-active'
+                    : 'mmk-dpad-btn'
+                }
                 bindtap={() => onAction('turn_right')}
               >
                 <text className="mmk-dpad-arrow">▶</text>
               </view>
             </view>
-            <view className="mmk-dpad-btn" bindtap={() => onAction('backward')}>
+            <view
+              className={
+                activeAction === 'backward'
+                  ? 'mmk-dpad-btn mmk-ctrl-btn-active'
+                  : 'mmk-dpad-btn'
+              }
+              bindtap={() => onAction('backward')}
+            >
               <text className="mmk-dpad-arrow">▼</text>
             </view>
           </view>
@@ -152,13 +159,15 @@ export function MiniControlPanel({
             </view>
             <view
               className={
-                activeAction === 'voice_chat'
-                  ? 'mmk-touch-action-btn mmk-touch-action-btn-last mmk-ctrl-btn-active'
+                isListening
+                  ? 'mmk-touch-action-btn mmk-touch-action-btn-last mmk-ctrl-btn-listening'
                   : 'mmk-touch-action-btn mmk-touch-action-btn-last'
               }
-              bindtap={() => onAction('voice_chat')}
+              bindtap={onToggleVoice}
             >
-              <text className="mmk-ctrl-btn-text">语音互动</text>
+              <text className="mmk-ctrl-btn-text">
+                {isListening ? '聆听中...' : '语音互动'}
+              </text>
             </view>
           </view>
         </view>
@@ -186,37 +195,114 @@ export function MiniControlPanel({
         </text>
       </view>
 
-      {GRID_ROWS.map((row, rowIdx) => (
-        <view key={`row-${rowIdx}`} className="mmk-ctrl-grid-row">
-          {row.map((btn, colIdx) => {
-            const isActive = Boolean(btn.action && activeAction === btn.action);
-            const cls = [
-              'mmk-ctrl-btn',
-              colIdx === 0 ? 'mmk-ctrl-btn-first' : '',
-              colIdx === row.length - 1 ? 'mmk-ctrl-btn-last' : '',
-              btn.isDice ? 'mmk-ctrl-btn-dice' : '',
-              isActive ? 'mmk-ctrl-btn-active' : '',
-            ]
-              .filter(Boolean)
-              .join(' ');
-            return (
-              <view
-                key={btn.key}
-                className={cls}
-                bindtap={() => {
-                  if (btn.isDice) {
-                    onRollD20();
-                  } else if (btn.action) {
-                    onAction(btn.action);
-                  }
-                }}
-              >
-                <text className="mmk-ctrl-btn-text">{btn.label}</text>
-              </view>
-            );
-          })}
+      <view className="mmk-ctrl-grid-row">
+        <view
+          className={
+            activeAction === 'forward'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn mmk-ctrl-btn-first'
+          }
+          bindtap={() => onAction('forward')}
+        >
+          <text className="mmk-ctrl-btn-text">前进</text>
         </view>
-      ))}
+        <view
+          className={
+            activeAction === 'pitch'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn'
+          }
+          bindtap={() => onAction('pitch')}
+        >
+          <text className="mmk-ctrl-btn-text">俯仰</text>
+        </view>
+        <view
+          className="mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-dice"
+          bindtap={onRollD20}
+        >
+          <text className="mmk-ctrl-btn-text">D20 骰子</text>
+        </view>
+      </view>
+
+      <view className="mmk-ctrl-grid-row">
+        <view
+          className={
+            activeAction === 'backward'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn mmk-ctrl-btn-first'
+          }
+          bindtap={() => onAction('backward')}
+        >
+          <text className="mmk-ctrl-btn-text">后退</text>
+        </view>
+        <view
+          className={
+            activeAction === 'yaw'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn'
+          }
+          bindtap={() => onAction('yaw')}
+        >
+          <text className="mmk-ctrl-btn-text">航向</text>
+        </view>
+        <view
+          className={
+            isListening
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-listening'
+              : 'mmk-ctrl-btn mmk-ctrl-btn-last'
+          }
+          bindtap={onToggleVoice}
+        >
+          <text className="mmk-ctrl-btn-text">
+            {isListening ? '聆听中...' : '语音对话'}
+          </text>
+        </view>
+      </view>
+
+      <view className="mmk-ctrl-grid-row">
+        <view className="mmk-ctrl-split mmk-ctrl-btn-first">
+          <view
+            className={
+              activeAction === 'turn_left'
+                ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-active'
+                : 'mmk-ctrl-btn mmk-ctrl-btn-first'
+            }
+            bindtap={() => onAction('turn_left')}
+          >
+            <text className="mmk-ctrl-btn-text">左转</text>
+          </view>
+          <view
+            className={
+              activeAction === 'turn_right'
+                ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-active'
+                : 'mmk-ctrl-btn mmk-ctrl-btn-last'
+            }
+            bindtap={() => onAction('turn_right')}
+          >
+            <text className="mmk-ctrl-btn-text">右转</text>
+          </view>
+        </view>
+        <view
+          className={
+            activeAction === 'hop'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn'
+          }
+          bindtap={() => onAction('hop')}
+        >
+          <text className="mmk-ctrl-btn-text">轻蹦跳跃</text>
+        </view>
+        <view
+          className={
+            activeAction === 'interact'
+              ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-active'
+              : 'mmk-ctrl-btn mmk-ctrl-btn-last'
+          }
+          bindtap={onInteract}
+        >
+          <text className="mmk-ctrl-btn-text">互动反馈</text>
+        </view>
+      </view>
 
       <view className="mmk-slider-row">
         <text className="mmk-slider-label">速度</text>

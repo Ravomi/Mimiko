@@ -31,10 +31,20 @@ export function createMockDeviceBridge(
 
   const notifyHost = (method: string, payload: unknown): void => {
     try {
-      hostBridge?.call(method, payload);
+      hostBridge?.call(method, payload, () => {});
     } catch {
       // Host bridge is optional during Phase 1 mock simulation.
     }
+  };
+
+  const formatSignedDeg = (angle: number): string =>
+    angle > 0 ? `+${angle}°` : `${angle}°`;
+
+  const wrapYaw = (angle: number): number => {
+    let next = angle;
+    while (next > 180) next -= 360;
+    while (next <= -180) next += 360;
+    return next;
   };
 
   return {
@@ -60,20 +70,38 @@ export function createMockDeviceBridge(
     async sendAction(action: MiniAction): Promise<TelemetryState> {
       const label = ACTION_LABELS[action];
       let pitchAngle = state.pitchAngle;
+      let yawAngle = state.yawAngle;
+      let lastActionLabel = `指令：${label}`;
+
       if (action === 'pitch') {
-        pitchAngle = state.pitchAngle >= 24 ? -12 : state.pitchAngle + 12;
+        pitchAngle = state.pitchAngle >= 24 ? -24 : state.pitchAngle + 12;
+        lastActionLabel = `俯仰校准 ${formatSignedDeg(pitchAngle)}`;
+      } else if (action === 'yaw') {
+        yawAngle = wrapYaw(state.yawAngle + 30);
+        lastActionLabel = `航向转向 ${formatSignedDeg(yawAngle)}`;
+      } else if (action === 'turn_left') {
+        yawAngle = wrapYaw(state.yawAngle - 15);
+        lastActionLabel = `左转 ${formatSignedDeg(yawAngle)}`;
+      } else if (action === 'turn_right') {
+        yawAngle = wrapYaw(state.yawAngle + 15);
+        lastActionLabel = `右转 ${formatSignedDeg(yawAngle)}`;
+      } else if (action === 'interact') {
+        lastActionLabel = '互动反馈 · 亲密度提升';
       }
+
       state = {
         ...state,
         pitchAngle,
-        lastActionLabel: `指令：${label}`,
+        yawAngle,
+        lastActionLabel,
       };
       notifyHost('device.sendAction', {
         deviceId: state.deviceId,
         action,
-        label,
+        label: lastActionLabel,
         speed: state.speed,
         pitchAngle: state.pitchAngle,
+        yawAngle: state.yawAngle,
       });
       return { ...state };
     },

@@ -4,8 +4,10 @@ export interface WorldbookDeckProps {
   entries: WorldbookEntry[];
   activeId: string;
   horizontal?: boolean;
+  detailed?: boolean;
   focused?: boolean;
   onSelectEntry: (entryId: string) => void;
+  onCycleEntry: () => void;
 }
 
 const TONE_CLASS: Record<WorldbookEntry['coverTone'], string> = {
@@ -19,11 +21,17 @@ export function WorldbookDeck({
   entries,
   activeId,
   horizontal = false,
+  detailed = false,
   focused = false,
   onSelectEntry,
+  onCycleEntry,
 }: WorldbookDeckProps) {
-  const activeEntry =
-    entries.find((e) => e.id === activeId) || entries[0];
+  const activeIdx = Math.max(
+    0,
+    entries.findIndex((e) => e.id === activeId)
+  );
+  const activeEntry = entries[activeIdx] || entries[0];
+  const countLabel = `${activeIdx + 1}/${entries.length} ↻`;
 
   if (horizontal) {
     return (
@@ -36,7 +44,9 @@ export function WorldbookDeck({
       >
         <view className="mmk-panel-header">
           <text className="mmk-panel-title">世界书 / Worldbooks</text>
-          <view className="mmk-panel-badge" />
+          <view className="mmk-cycle-pill" bindtap={onCycleEntry}>
+            <text className="mmk-cycle-pill-text">{countLabel}</text>
+          </view>
         </view>
         <scroll-view scroll-x className="mmk-hscroll">
           {entries.map((entry) => {
@@ -67,7 +77,16 @@ export function WorldbookDeck({
           })}
         </scroll-view>
         {activeEntry ? (
-          <text className="mmk-book-summary">{activeEntry.summary}</text>
+          detailed ? (
+            <view className="mmk-detail-box">
+              <text className="mmk-detail-meta">
+                {`标签：${activeEntry.tags.join(' · ')}`}
+              </text>
+              <text className="mmk-detail-text">{activeEntry.summary}</text>
+            </view>
+          ) : (
+            <text className="mmk-book-summary">{activeEntry.summary}</text>
+          )
         ) : null}
       </view>
     );
@@ -95,19 +114,28 @@ export function WorldbookDeck({
     >
       <view className="mmk-panel-header">
         <text className="mmk-panel-title">世界观参考 / Worldbooks</text>
-        <view className="mmk-panel-badge" />
+        <view className="mmk-cycle-pill" bindtap={onCycleEntry}>
+          <text className="mmk-cycle-pill-text">{countLabel}</text>
+        </view>
       </view>
 
       <view className="mmk-deck-stage">
         {ordered.map((entry, idx) => {
           const isLight = entry.coverTone === 'parchment';
+          const isFront = idx === ordered.length - 1;
           const fan = fanStyles[idx] || fanStyles[2];
           return (
             <view
               key={entry.id}
               className={`mmk-book-card ${TONE_CLASS[entry.coverTone]}`}
               style={fan}
-              bindtap={() => onSelectEntry(entry.id)}
+              bindtap={() => {
+                if (isFront) {
+                  onCycleEntry();
+                } else {
+                  onSelectEntry(entry.id);
+                }
+              }}
             >
               <view>
                 <text

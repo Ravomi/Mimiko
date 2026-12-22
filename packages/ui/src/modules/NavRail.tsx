@@ -4,9 +4,12 @@ import mimikoIcon from '../assets/mimiko-icon.png';
 
 export interface NavRailProps {
   compact?: boolean;
+  sidebarCollapsed?: boolean;
   activeTab: MobileTab;
   onSelectTab: (tab: MobileTab) => void;
-  onToggleFeed: () => void;
+  onBrandTap: () => void;
+  onToggleSidebar: () => void;
+  onCyclePersona: () => void;
 }
 
 const RAIL_ITEMS: Array<{ id: MobileTab; label: string }> = [
@@ -18,13 +21,16 @@ const RAIL_ITEMS: Array<{ id: MobileTab; label: string }> = [
 
 export function NavRail({
   compact = false,
+  sidebarCollapsed = false,
   activeTab,
   onSelectTab,
-  onToggleFeed,
+  onBrandTap,
+  onToggleSidebar,
+  onCyclePersona,
 }: NavRailProps) {
   return (
     <view className={compact ? 'mmk-rail mmk-rail-tablet' : 'mmk-rail'}>
-      <view className="mmk-rail-brand" bindtap={onToggleFeed}>
+      <view className="mmk-rail-brand" bindtap={onBrandTap}>
         <image className="mmk-rail-brand-img" src={mimikoIcon} mode="aspectFit" />
       </view>
 
@@ -51,11 +57,18 @@ export function NavRail({
         })}
       </view>
 
-      <view className="mmk-rail-nub" bindtap={onToggleFeed}>
+      <view
+        className={
+          sidebarCollapsed
+            ? 'mmk-rail-nub mmk-rail-nub-collapsed'
+            : 'mmk-rail-nub'
+        }
+        bindtap={onToggleSidebar}
+      >
         <view className="mmk-rail-nub-core" />
       </view>
 
-      <view className="mmk-rail-avatar-wrap">
+      <view className="mmk-rail-avatar-wrap" bindtap={onCyclePersona}>
         <image className="mmk-rail-avatar" src={avatarBard} mode="aspectFill" />
       </view>
     </view>

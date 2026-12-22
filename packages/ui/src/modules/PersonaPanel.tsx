@@ -4,17 +4,24 @@ export interface PersonaPanelProps {
   personas: Persona[];
   activePersonaId: string;
   horizontal?: boolean;
+  detailed?: boolean;
   focused?: boolean;
   onSelectPersona: (personaId: string) => void;
+  onCyclePersona: () => void;
 }
 
 export function PersonaPanel({
   personas,
   activePersonaId,
   horizontal = false,
+  detailed = false,
   focused = false,
   onSelectPersona,
+  onCyclePersona,
 }: PersonaPanelProps) {
+  const activePersona =
+    personas.find((p) => p.id === activePersonaId) || personas[0];
+
   if (horizontal) {
     return (
       <view
@@ -26,7 +33,9 @@ export function PersonaPanel({
       >
         <view className="mmk-panel-header">
           <text className="mmk-panel-title">切换人设 / Personas</text>
-          <view className="mmk-panel-badge" />
+          <view className="mmk-cycle-pill" bindtap={onCyclePersona}>
+            <text className="mmk-cycle-pill-text">切换 ↻</text>
+          </view>
         </view>
         <scroll-view scroll-x className="mmk-hscroll">
           {personas.map((persona) => {
@@ -56,6 +65,16 @@ export function PersonaPanel({
             );
           })}
         </scroll-view>
+        {detailed && activePersona ? (
+          <view className="mmk-detail-box">
+            <text className="mmk-detail-meta">
+              {`音色风格：${activePersona.voiceStyle}`}
+            </text>
+            <text className="mmk-detail-text">
+              {activePersona.systemPrompt}
+            </text>
+          </view>
+        ) : null}
       </view>
     );
   }
@@ -70,7 +89,9 @@ export function PersonaPanel({
     >
       <view className="mmk-panel-header">
         <text className="mmk-panel-title">人设切换 / Personas</text>
-        <view className="mmk-panel-badge" />
+        <view className="mmk-cycle-pill" bindtap={onCyclePersona}>
+          <text className="mmk-cycle-pill-text">切换 ↻</text>
+        </view>
       </view>
       {personas.map((persona) => {
         const isActive = persona.id === activePersonaId;

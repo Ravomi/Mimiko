@@ -16,6 +16,7 @@ export interface POVViewportProps {
   toastText?: string | null;
   toastDice?: DiceRollResult | null;
   toastTitle?: string;
+  onToggleLive: () => void;
   onToggleFeedMode: () => void;
   onDismissToast: () => void;
   children?: ReactNode;
@@ -36,6 +37,7 @@ export function POVViewport({
   toastText,
   toastDice,
   toastTitle,
+  onToggleLive,
   onToggleFeedMode,
   onDismissToast,
   children,
@@ -80,7 +82,7 @@ export function POVViewport({
 
       {!isMobile ? (
         <view className="mmk-hud-top">
-          <view className="mmk-live-pill">
+          <view className="mmk-live-pill" bindtap={onToggleLive}>
             <view
               className={
                 telemetry.isLive
@@ -89,7 +91,7 @@ export function POVViewport({
               }
             />
             <text className="mmk-live-text">
-              {`LIVE · ${telemetry.deviceId}`}
+              {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId}`}
             </text>
             <text className="mmk-live-meta">
               {`| ${telemetry.cameraLabel} · ${telemetry.resolution} | 电量 ${telemetry.batteryPercent}%`}

@@ -16,6 +16,26 @@ app.whenReady().then(() => {
     },
   });
 
+  let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+  const pushSize = () => {
+    if (resizeTimer) {
+      clearTimeout(resizeTimer);
+    }
+    resizeTimer = setTimeout(() => {
+      try {
+        const [width, height] = win.getContentSize();
+        if (width > 0 && height > 0) {
+          win.sendGlobalEvent('mimiko:viewport-resize', { width, height });
+        }
+      } catch {
+        // Window may already be closing.
+      }
+    }, 60);
+  };
+
+  win.on('resize', pushSize);
+  win.on('resized', pushSize);
+
   win.on('-lynx-invoke', async (event, name, data) => {
     if (name === 'showDialog') {
       const payload = (data ?? {}) as { message?: string };
@@ -59,10 +79,17 @@ app.whenReady().then(() => {
     event.sendReply({ ok: false, reason: `Unknown method: ${name}` });
   });
 
+  const initialProps = {
+    globalProps: {
+      viewportWidth: 1280,
+      viewportHeight: 720,
+    },
+  };
+
   win.show();
   if (isDev) {
-    win.loadURL('http://localhost:5969/main.lynx.bundle');
+    win.loadURL('http://localhost:5969/main.lynx.bundle', initialProps);
   } else {
-    win.loadFile(LYNX_BUNDLE_PATH);
+    win.loadFile(LYNX_BUNDLE_PATH, initialProps);
   }
 });

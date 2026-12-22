@@ -22,6 +22,7 @@ export interface TelemetryState {
   isLive: boolean;
   speed: number;
   pitchAngle: number;
+  yawAngle: number;
   lastActionLabel?: string;
 }
 

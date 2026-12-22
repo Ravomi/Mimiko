@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from '@lynx-js/react';
+import { useCallback, useEffect, useMemo, useRef, useState } from '@lynx-js/react';
 import {
   DEFAULT_PERSONAS,
   DEFAULT_WORLDBOOKS,
@@ -11,9 +11,11 @@ import {
 import type {
   BreakpointMode,
   DiceRollResult,
+  HostBridgeLike,
   HostPlatform,
   MiniAction,
   MobileTab,
+  Persona,
   TelemetryState,
   VideoFeedMode,
 } from '@mimiko/core';
@@ -28,6 +30,7 @@ import './MimikoApp.css';
 
 export interface MimikoAppProps {
   hostPlatform?: HostPlatform;
+  initialViewport?: { width: number; height: number };
 }
 
 interface LayoutChangeEventLike {
@@ -47,10 +50,35 @@ interface GlobalEventEmitterLike {
   removeListener?: (eventName: string, listener: (payload: unknown) => void) => void;
 }
 
+function callNativeBridge(
+  method: string,
+  params: unknown,
+  callback?: (response: unknown) => void
+): boolean {
+  'background only';
+  if (typeof NativeModules === 'undefined' || !NativeModules?.bridge) {
+    return false;
+  }
+  NativeModules.bridge.call(
+    method,
+    (params ?? {}) as Record<string, unknown>,
+    callback ?? (() => {})
+  );
+  return true;
+}
+
+const SAFE_HOST_BRIDGE: HostBridgeLike = {
+  call(method, params, callback) {
+    'background only';
+    callNativeBridge(method, params, callback);
+  },
+};
+
 function getInitialViewport(): { width: number; height: number } {
-  const gp = (typeof lynx !== 'undefined'
-    ? (lynx.__globalProps as GlobalPropsLike | undefined)
-    : undefined);
+  const gp =
+    typeof lynx !== 'undefined'
+      ? (lynx.__globalProps as GlobalPropsLike | undefined)
+      : undefined;
   if (
     gp &&
     typeof gp.viewportWidth === 'number' &&
@@ -79,9 +107,12 @@ const MOBILE_TABS: Array<{ id: MobileTab; label: string }> = [
   { id: 'worldbooks', label: '世界书' },
 ];
 
-export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
+export function MimikoApp({
+  hostPlatform = 'desktop',
+  initialViewport,
+}: MimikoAppProps) {
   const [viewport, setViewport] = useState<{ width: number; height: number }>(
-    getInitialViewport
+    () => initialViewport ?? getInitialViewport()
   );
   const mode: BreakpointMode = resolveBreakpoint(
     viewport.width,
@@ -90,6 +121,9 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
 
   const [telemetry, setTelemetry] = useState<TelemetryState>(INITIAL_TELEMETRY);
   const [activeAction, setActiveAction] = useState<MiniAction | null>(null);
+  const [personas, setPersonas] = useState<Persona[]>(() =>
+    DEFAULT_PERSONAS.map((p) => ({ ...p }))
+  );
   const [activePersonaId, setActivePersonaId] = useState<string>(
     DEFAULT_PERSONAS[0]?.id || 'bard'
   );
@@ -97,17 +131,19 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
     DEFAULT_WORLDBOOKS[0]?.id || 'faerun'
   );
   const [mobileTab, setMobileTab] = useState<MobileTab>('view');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
+  const [isListening, setIsListening] = useState<boolean>(false);
   const [feedMode, setFeedMode] = useState<VideoFeedMode>('artwork');
+  const feedModeRef = useRef<VideoFeedMode>('artwork');
   const [webcamStatus, setWebcamStatus] = useState<string>('');
   const [toastTitle, setToastTitle] = useState<string | undefined>(undefined);
   const [toastText, setToastText] = useState<string | null>(null);
   const [toastDice, setToastDice] = useState<DiceRollResult | null>(null);
 
-  const deviceBridge = useMemo(() => {
-    const hostBridge =
-      typeof NativeModules !== 'undefined' ? NativeModules?.bridge : undefined;
-    return createMockDeviceBridge(INITIAL_TELEMETRY, hostBridge);
-  }, []);
+  const deviceBridge = useMemo(
+    () => createMockDeviceBridge(INITIAL_TELEMETRY, SAFE_HOST_BRIDGE),
+    []
+  );
   const aiOrchestrator = useMemo(() => createMockAiOrchestrator(), []);
 
   useEffect(() => {
@@ -132,7 +168,15 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
         typeof data.height === 'number' &&
         data.height > 0
       ) {
-        setViewport({ width: data.width, height: data.height });
+        setViewport((prev) => {
+          if (
+            Math.abs(prev.width - data.width!) < 4 &&
+            Math.abs(prev.height - data.height!) < 4
+          ) {
+            return prev;
+          }
+          return { width: data.width!, height: data.height! };
+        });
       }
     };
     emitter.addListener('mimiko:viewport-resize', onResize);
@@ -146,13 +190,31 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
     const h = event?.detail?.height;
     if (typeof w === 'number' && w > 0 && typeof h === 'number' && h > 0) {
       setViewport((prev) => {
-        if (Math.abs(prev.width - w) < 2 && Math.abs(prev.height - h) < 2) {
+        if (Math.abs(prev.width - w) < 4 && Math.abs(prev.height - h) < 4) {
           return prev;
         }
         return { width: w, height: h };
       });
     }
   }, []);
+
+  const handleToggleLive = useCallback(async () => {
+    'background only';
+    if (telemetry.isLive) {
+      await deviceBridge.disconnect();
+    } else {
+      await deviceBridge.connect(telemetry.deviceId);
+    }
+    const next = deviceBridge.getTelemetry();
+    setTelemetry(next);
+    setToastDice(null);
+    setToastTitle(`${next.deviceId} · 连接状态`);
+    setToastText(
+      next.isLive
+        ? '已恢复 LIVE 仿真遥测连接。'
+        : '已切换为 STANDBY 待机模式，点击状态条可随时恢复。'
+    );
+  }, [deviceBridge, telemetry.deviceId, telemetry.isLive]);
 
   const handleAction = useCallback(
     async (action: MiniAction) => {
@@ -196,8 +258,7 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
     async (text: string) => {
       'background only';
       const persona =
-        DEFAULT_PERSONAS.find((p) => p.id === activePersonaId) ||
-        DEFAULT_PERSONAS[0]!;
+        personas.find((p) => p.id === activePersonaId) || personas[0]!;
       const worldbook = DEFAULT_WORLDBOOKS.find(
         (w) => w.id === activeWorldbookId
       );
@@ -210,23 +271,107 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
       setToastTitle(persona.nameZh);
       setToastText(reply.content);
     },
-    [activePersonaId, activeWorldbookId, aiOrchestrator]
+    [activePersonaId, activeWorldbookId, aiOrchestrator, personas]
   );
+
+  const handleToggleVoice = useCallback(async () => {
+    'background only';
+    if (!isListening) {
+      setIsListening(true);
+      setActiveAction('voice_chat');
+      setToastDice(null);
+      setToastTitle('语音互动 · 聆听中');
+      setToastText('正在模拟采集语音指令，再次点击「聆听中...」结束并发送。');
+      return;
+    }
+    setIsListening(false);
+    await handleSubmitPrompt('通过语音询问当前局势');
+  }, [handleSubmitPrompt, isListening]);
+
+  const handleInteract = useCallback(async () => {
+    'background only';
+    setActiveAction('interact');
+    const nextTelemetry = await deviceBridge.sendAction('interact');
+    setTelemetry(nextTelemetry);
+    const current =
+      personas.find((p) => p.id === activePersonaId) || personas[0]!;
+    const boosted = Math.min(100, current.affinityPercent + 2);
+    setPersonas((prev) =>
+      prev.map((p) =>
+        p.id === current.id ? { ...p, affinityPercent: boosted } : p
+      )
+    );
+    setToastDice(null);
+    setToastTitle(`${current.nameZh} · 互动反馈`);
+    setToastText(`微缩模型轻轻点头致意，契合度提升至 ${boosted}%！`);
+  }, [activePersonaId, deviceBridge, personas]);
+
+  const handleSelectPersona = useCallback(
+    (personaId: string) => {
+      setActivePersonaId(personaId);
+      const target = personas.find((p) => p.id === personaId);
+      if (target) {
+        setToastDice(null);
+        setToastTitle('人设已切换');
+        setToastText(`${target.nameZh}（${target.voiceStyle}）`);
+      }
+    },
+    [personas]
+  );
+
+  const handleCyclePersona = useCallback(() => {
+    const idx = personas.findIndex((p) => p.id === activePersonaId);
+    const next = personas[(idx + 1) % personas.length] || personas[0]!;
+    handleSelectPersona(next.id);
+  }, [activePersonaId, handleSelectPersona, personas]);
+
+  const handleSelectWorldbook = useCallback((entryId: string) => {
+    setActiveWorldbookId(entryId);
+    const entry = DEFAULT_WORLDBOOKS.find((w) => w.id === entryId);
+    if (entry) {
+      setToastDice(null);
+      setToastTitle(`世界书 · ${entry.titleZh}`);
+      setToastText(entry.summary);
+    }
+  }, []);
+
+  const handleCycleWorldbook = useCallback(() => {
+    const idx = DEFAULT_WORLDBOOKS.findIndex((w) => w.id === activeWorldbookId);
+    const next =
+      DEFAULT_WORLDBOOKS[(idx + 1) % DEFAULT_WORLDBOOKS.length] ||
+      DEFAULT_WORLDBOOKS[0]!;
+    handleSelectWorldbook(next.id);
+  }, [activeWorldbookId, handleSelectWorldbook]);
+
+  const handleBrandTap = useCallback(() => {
+    setMobileTab('view');
+    setSidebarCollapsed(false);
+    setToastDice(null);
+    setToastTitle('Mimiko v0.1.0');
+    setToastText(`当前宿主：${hostPlatform.toUpperCase()} · ${mode.toUpperCase()} 布局已就绪`);
+  }, [hostPlatform, mode]);
+
+  const handleToggleSidebar = useCallback(() => {
+    setSidebarCollapsed((prev) => !prev);
+  }, []);
 
   const handleToggleFeedMode = useCallback(() => {
     'background only';
-    setFeedMode((prev) => {
-      const next: VideoFeedMode =
-        prev === 'artwork'
-          ? 'webcam'
-          : prev === 'webcam'
-            ? 'stream'
-            : 'artwork';
-      const bridge =
-        typeof NativeModules !== 'undefined' ? NativeModules?.bridge : undefined;
-      if (next === 'webcam' && bridge) {
-        setWebcamStatus('正在请求本地摄像头插槽...');
-        bridge.call('camera.toggle', { enabled: true }, (res: unknown) => {
+    const current = feedModeRef.current;
+    const next: VideoFeedMode =
+      current === 'artwork'
+        ? 'webcam'
+        : current === 'webcam'
+          ? 'stream'
+          : 'artwork';
+    feedModeRef.current = next;
+    setFeedMode(next);
+
+    if (next === 'webcam') {
+      const hasBridge = callNativeBridge(
+        'camera.toggle',
+        { enabled: true },
+        (res: unknown) => {
           const info = res as { active?: boolean; message?: string } | undefined;
           setWebcamStatus(
             info?.message ||
@@ -234,17 +379,20 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                 ? '本地摄像头预览已开启（点击切换回仿真视角）'
                 : '当前环境无可用摄像头，点击切换回仿真视角')
           );
-        });
-      } else if (next === 'artwork' && bridge) {
-        bridge.call('camera.toggle', { enabled: false }, () => {});
-        setWebcamStatus('');
-      } else if (next === 'stream') {
-        setWebcamStatus('Phase 4 将接入 Mini-01 低延迟 WebRTC / MJPEG 视频流');
-      } else {
-        setWebcamStatus('当前宿主暂未挂载本地摄像头桥接，点击返回仿真视角');
-      }
-      return next;
-    });
+        }
+      );
+      setWebcamStatus(
+        hasBridge
+          ? '正在请求本地摄像头插槽...'
+          : '当前宿主暂未挂载本地摄像头桥接，点击返回仿真视角'
+      );
+    } else if (next === 'artwork') {
+      callNativeBridge('camera.toggle', { enabled: false }, () => {});
+      setWebcamStatus('');
+    } else {
+      callNativeBridge('camera.toggle', { enabled: false }, () => {});
+      setWebcamStatus('Phase 4 将接入 Mini-01 低延迟 WebRTC / MJPEG 视频流');
+    }
   }, []);
 
   const handleDismissToast = useCallback(() => {
@@ -263,7 +411,7 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
       {mode === 'mobile' ? (
         <view className="mmk-shell-mobile">
           <view className="mmk-mobile-topbar">
-            <view className="mmk-live-pill">
+            <view className="mmk-live-pill" bindtap={handleToggleLive}>
               <view
                 className={
                   telemetry.isLive
@@ -272,7 +420,7 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                 }
               />
               <text className="mmk-live-text">
-                {`${telemetry.deviceId} · ${telemetry.cameraLabel} · ${telemetry.resolution}`}
+                {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId} · ${telemetry.resolution}`}
               </text>
             </view>
             <text className="mmk-live-meta">{`${telemetry.batteryPercent}%`}</text>
@@ -287,6 +435,7 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
             toastTitle={toastTitle}
             toastText={toastText}
             toastDice={toastDice}
+            onToggleLive={handleToggleLive}
             onToggleFeedMode={handleToggleFeedMode}
             onDismissToast={handleDismissToast}
           />
@@ -297,8 +446,12 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                 variant="touch"
                 telemetry={telemetry}
                 activeAction={activeAction}
+                focused={mobileTab === 'control'}
+                isListening={isListening}
                 onAction={handleAction}
                 onRollD20={handleRollD20}
+                onToggleVoice={handleToggleVoice}
+                onInteract={handleInteract}
                 onChangeSpeed={handleSpeedChange}
                 onChangePitch={handlePitchChange}
               />
@@ -306,10 +459,13 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
 
             {showMobilePersonas ? (
               <PersonaPanel
-                personas={DEFAULT_PERSONAS}
+                personas={personas}
                 activePersonaId={activePersonaId}
                 horizontal
-                onSelectPersona={setActivePersonaId}
+                detailed={mobileTab === 'personas'}
+                focused={mobileTab === 'personas'}
+                onSelectPersona={handleSelectPersona}
+                onCyclePersona={handleCyclePersona}
               />
             ) : null}
 
@@ -318,7 +474,10 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                 entries={DEFAULT_WORLDBOOKS}
                 activeId={activeWorldbookId}
                 horizontal
-                onSelectEntry={setActiveWorldbookId}
+                detailed={mobileTab === 'worldbooks'}
+                focused={mobileTab === 'worldbooks'}
+                onSelectEntry={handleSelectWorldbook}
+                onCycleEntry={handleCycleWorldbook}
               />
             ) : null}
 
@@ -366,9 +525,12 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
         <view className="mmk-shell-wide">
           <NavRail
             compact={mode === 'tablet'}
+            sidebarCollapsed={sidebarCollapsed}
             activeTab={mobileTab}
             onSelectTab={setMobileTab}
-            onToggleFeed={handleToggleFeedMode}
+            onBrandTap={handleBrandTap}
+            onToggleSidebar={handleToggleSidebar}
+            onCyclePersona={handleCyclePersona}
           />
 
           <view className="mmk-center">
@@ -379,6 +541,7 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
               toastTitle={toastTitle}
               toastText={toastText}
               toastDice={toastDice}
+              onToggleLive={handleToggleLive}
               onToggleFeedMode={handleToggleFeedMode}
               onDismissToast={handleDismissToast}
             >
@@ -403,8 +566,11 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                     telemetry={telemetry}
                     activeAction={activeAction}
                     focused={mobileTab === 'control'}
+                    isListening={isListening}
                     onAction={handleAction}
                     onRollD20={handleRollD20}
+                    onToggleVoice={handleToggleVoice}
+                    onInteract={handleInteract}
                     onChangeSpeed={handleSpeedChange}
                     onChangePitch={handlePitchChange}
                   />
@@ -418,34 +584,41 @@ export function MimikoApp({ hostPlatform = 'desktop' }: MimikoAppProps) {
                 telemetry={telemetry}
                 activeAction={activeAction}
                 focused={mobileTab === 'control'}
+                isListening={isListening}
                 onAction={handleAction}
                 onRollD20={handleRollD20}
+                onToggleVoice={handleToggleVoice}
+                onInteract={handleInteract}
                 onChangeSpeed={handleSpeedChange}
                 onChangePitch={handlePitchChange}
               />
             ) : null}
           </view>
 
-          <view
-            className={
-              mode === 'tablet'
-                ? 'mmk-sidebar mmk-sidebar-tablet'
-                : 'mmk-sidebar'
-            }
-          >
-            <PersonaPanel
-              personas={DEFAULT_PERSONAS}
-              activePersonaId={activePersonaId}
-              focused={mobileTab === 'personas'}
-              onSelectPersona={setActivePersonaId}
-            />
-            <WorldbookDeck
-              entries={DEFAULT_WORLDBOOKS}
-              activeId={activeWorldbookId}
-              focused={mobileTab === 'worldbooks'}
-              onSelectEntry={setActiveWorldbookId}
-            />
-          </view>
+          {!sidebarCollapsed ? (
+            <view
+              className={
+                mode === 'tablet'
+                  ? 'mmk-sidebar mmk-sidebar-tablet'
+                  : 'mmk-sidebar'
+              }
+            >
+              <PersonaPanel
+                personas={personas}
+                activePersonaId={activePersonaId}
+                focused={mobileTab === 'personas'}
+                onSelectPersona={handleSelectPersona}
+                onCyclePersona={handleCyclePersona}
+              />
+              <WorldbookDeck
+                entries={DEFAULT_WORLDBOOKS}
+                activeId={activeWorldbookId}
+                focused={mobileTab === 'worldbooks'}
+                onSelectEntry={handleSelectWorldbook}
+                onCycleEntry={handleCycleWorldbook}
+              />
+            </view>
+          ) : null}
         </view>
       )}
     </view>
