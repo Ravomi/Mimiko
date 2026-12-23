@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from '@lynx-js/react';
 import {
   DEFAULT_SCENE_POSE,
+  WORLD_OVERSCAN,
   SCENE_LANDMARKS,
   SCENE_QUICK_PROMPTS,
   clampFloat,
@@ -130,7 +131,15 @@ export function POVViewport({
   const showCameraMeta = viewportWidth >= 560;
   const showTerrainLabel = viewportWidth >= 520;
   const showLandmarkName = viewportWidth >= 540;
-  const quickPillsOpacity = viewportWidth < 500 ? 0 : wideHudOpacity;
+  // Exploration toggles the HUD only. The camera always starts inside the courtyard.
+  const [compassOpen, setCompassOpen] = useState(false);
+  const exploring = compassOpen || scenePose !== DEFAULT_SCENE_POSE;
+  const exploreOpacity = exploring ? wideHudOpacity : 0;
+  const quickPillsOpacity = viewportWidth < 500 ? 0 : exploreOpacity;
+  const resetCamera = () => {
+    setCompassOpen(false);
+    onResetCamera();
+  };
 
   const showTextToast = Boolean(toastText && !toastDice);
   const showDiceMedallion = Boolean(toastDice);
@@ -219,7 +228,12 @@ export function POVViewport({
     // Prevents landmark tap from initiating drag.
   }, []);
 
+  const inset = (1 - WORLD_OVERSCAN) * 50;
   const worldMotionStyle = {
+    width: `${WORLD_OVERSCAN * 100}%`,
+    height: `${WORLD_OVERSCAN * 100}%`,
+    left: `${inset}%`,
+    top: `${inset}%`,
     transform: transforms.worldTransform,
     transition: isDragging
       ? 'none'
@@ -276,6 +290,7 @@ export function POVViewport({
                 }
                 data-testid={`landmark-${lm.id}`}
                 style={{
+                  display: exploring ? 'flex' : 'none',
                   left: `${lm.worldLeftPct}%`,
                   top: `${lm.worldTopPct}%`,
                 }}
@@ -305,7 +320,7 @@ export function POVViewport({
         </view>
 
         {/* Subtle lower-36% perspective ground-grid parallax */}
-        <view className="mmk-pov-ground-plane">
+        <view className="mmk-pov-ground-plane" style={{ display: exploring ? 'flex' : 'none' }}>
           <view className="mmk-pov-ground-grid" style={groundMotionStyle}>
             <view className="mmk-ground-hline mmk-ground-hline-1" />
             <view className="mmk-ground-hline mmk-ground-hline-2" />
@@ -364,14 +379,20 @@ export function POVViewport({
             <text className="mmk-live-meta-batt">{`${telemetry.batteryPercent}%`}</text>
           </view>
 
-          <view className="mmk-hud-telemetry-pill">
+          <view
+            className="mmk-hud-telemetry-pill"
+            data-testid="scene-compass"
+            bindtap={() => exploring ? resetCamera() : setCompassOpen(true)}
+          >
             <image
               className="mmk-hud-compass-ic"
               src={sfIcons.compass}
               mode="aspectFit"
             />
             <text className="mmk-hud-telemetry-text">
-              {showTerrainLabel
+              {!exploring
+                ? '探索'
+                : showTerrainLabel
                 ? `GRID ${gridCoord} · ${terrainLabel} · ${String(heading).padStart(3, '0')}°`
                 : `GRID ${gridCoord} · ${String(heading).padStart(3, '0')}°`}
             </text>
@@ -382,8 +403,8 @@ export function POVViewport({
         <view
           className="mmk-gimbal-ring"
           style={{
-            opacity: Number(wideHudOpacity.toFixed(2)),
-            pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
+            opacity: Number(exploreOpacity.toFixed(2)),
+            pointerEvents: exploreOpacity < 0.25 ? 'none' : 'auto',
           }}
         >
           <view
@@ -403,7 +424,7 @@ export function POVViewport({
           <view
             className="mmk-gimbal-center"
             data-testid="scene-move-reset"
-            bindtap={onResetCamera}
+            bindtap={resetCamera}
           >
             <text className="mmk-gimbal-center-text">{gridCoord}</text>
           </view>
@@ -465,7 +486,7 @@ export function POVViewport({
         <view
           className="mmk-reticle"
           style={{
-            opacity: Number(mobileHudOpacity.toFixed(2)),
+            opacity: exploring ? Number(mobileHudOpacity.toFixed(2)) : 0,
             pointerEvents: 'none',
           }}
         >
@@ -498,7 +519,7 @@ export function POVViewport({
             opacity: Number(mobileHudOpacity.toFixed(2)),
             pointerEvents: mobileHudOpacity < 0.25 ? 'none' : 'auto',
           }}
-          bindtap={onResetCamera}
+          bindtap={() => exploring ? resetCamera() : setCompassOpen(true)}
         >
           <image
             className="mmk-sf-icon-sm"
@@ -595,7 +616,7 @@ export function POVViewport({
         ) : null}
       </view>
 
-      {/* Right-Edge Guild Brass Sidebar Toggle Handle (Wide only) */}
+      {/* Left-Edge Guild Brass Sidebar Toggle Handle (Wide only) */}
       <view
         className={
           sidebarCollapsed

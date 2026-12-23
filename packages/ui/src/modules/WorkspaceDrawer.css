@@ -16,14 +16,14 @@
   right: 0px;
   top: 0px;
   bottom: 0px;
-  background-color: rgba(10, 13, 18, 0.64);
+  background-color: rgba(17, 15, 13, 0.64);
 }
 
 .mmk-drawer-sheet {
   position: absolute;
-  background-color: #191f29;
-  border: 1px solid rgba(136, 97, 44, 0.34);
-  border-radius: 18px;
+  background-color: #1c1b19;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
   box-shadow: 0px 18px 48px rgba(0, 0, 0, 0.6);
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@
   height: 60px;
   padding-left: 18px;
   padding-right: 16px;
-  border-bottom: 1px solid rgba(136, 97, 44, 0.24);
+  border-bottom: 1px solid rgba(245, 235, 213, 0.08);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -84,8 +84,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #141921;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: #191816;
+  border: 1px solid rgba(245, 235, 213, 0.08);
   border-radius: 12px;
   padding: 4px;
   box-sizing: border-box;
@@ -125,8 +125,8 @@
 }
 
 .mmk-st-seg-btn-active {
-  background-color: #2b323e;
-  border-color: rgba(239, 201, 129, 0.42);
+  background-color: #454d38;
+  border-color: transparent;
 }
 
 .mmk-st-seg-ic {
@@ -137,7 +137,7 @@
 }
 
 .mmk-st-seg-text {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -153,7 +153,7 @@
   padding-left: 13px;
   padding-right: 11px;
   border-radius: 999px;
-  background-color: #272f3c;
+  background-color: #322f2b;
   border: 1px solid rgba(232, 222, 200, 0.16);
   display: flex;
   flex-direction: row;
@@ -225,10 +225,10 @@
 }
 
 .mmk-st-pane {
-  background-color: #202630;
-  border: 1px solid rgba(136, 97, 44, 0.28);
-  border-top-color: rgba(255, 248, 232, 0.14);
-  border-radius: 15px;
+  background-color: #272522;
+  border: 1px solid transparent;
+  border-top-color: rgba(255,255,255,0.05);
+  border-radius: 18px;
   padding: 16px;
   margin-bottom: 12px;
   display: flex;
@@ -256,7 +256,7 @@
 }
 
 .mmk-st-muted {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 12px;
   line-height: 18px;
 }
@@ -267,13 +267,14 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #141921;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: #191816;
+  border: 1px solid rgba(245, 235, 213, 0.08);
   border-radius: 10px;
   padding: 3px;
   align-self: flex-start;
   margin-bottom: 10px;
   box-sizing: border-box;
+  flex-wrap: wrap;
 }
 
 .mmk-st-mode-pill {
@@ -294,12 +295,12 @@
 }
 
 .mmk-st-mode-pill-active {
-  background-color: #303846;
+  background-color: #4d553d;
   border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-mode-text {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
@@ -318,10 +319,10 @@
 }
 
 .mmk-st-chip {
-  background-color: #272f3c;
-  border: 1px solid rgba(136, 97, 44, 0.28);
-  border-radius: 999px;
-  padding: 5px 11px;
+  background-color: #322f2b;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 7px 11px;
   margin-right: 6px;
   margin-bottom: 6px;
   cursor: pointer;
@@ -334,12 +335,12 @@
 }
 
 .mmk-st-chip-active {
-  background-color: #2b323e;
-  border-color: rgba(239, 201, 129, 0.72);
+  background-color: #454d38;
+  border-color: rgba(200, 218, 170, 0.32);
 }
 
 .mmk-st-chip-brass {
-  background-color: #2d3340;
+  background-color: #51442e;
   border-color: rgba(239, 201, 129, 0.5);
 }
 
@@ -355,10 +356,10 @@
   flex-direction: row;
   align-items: center;
   align-self: flex-start;
-  background-color: rgba(239, 201, 129, 0.18);
-  border: 1px solid #efc981;
+  background-color: #414b34;
+  border: 1px solid transparent;
   border-radius: 10px;
-  padding: 8px 16px;
+  padding: 11px 16px;
   cursor: pointer;
   box-sizing: border-box;
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out;
@@ -366,11 +367,11 @@
 
 .mmk-st-primary-btn:active {
   transform: scale(0.96);
-  background-color: rgba(239, 201, 129, 0.28);
+  background-color: #5a6445;
 }
 
 .mmk-st-primary-btn-text {
-  color: #efc981;
+  color: #fff3d8;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -380,10 +381,10 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #272f3c;
-  border: 1px solid rgba(239, 201, 129, 0.38);
-  border-radius: 999px;
-  padding: 5px 12px;
+  background-color: #322f2b;
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 9px;
+  padding: 7px 11px;
   cursor: pointer;
   box-sizing: border-box;
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 140ms ease-out;
@@ -391,7 +392,7 @@
 
 .mmk-st-secondary-btn:active {
   transform: scale(0.96);
-  border-color: rgba(239, 201, 129, 0.72);
+  border-color: rgba(200, 218, 170, 0.32);
 }
 
 .mmk-st-secondary-text {
@@ -439,7 +440,7 @@
   flex: 1;
   height: 54px;
   border-radius: 12px;
-  background-color: #272f3c;
+  background-color: #322f2b;
   border: 1px solid rgba(239, 201, 129, 0.28);
   display: flex;
   flex-direction: row;
@@ -457,8 +458,8 @@
 
 .mmk-st-die-tile:active {
   transform: scale(0.96);
-  background-color: #303846;
-  border-color: rgba(239, 201, 129, 0.72);
+  background-color: #4d553d;
+  border-color: rgba(200, 218, 170, 0.32);
 }
 
 .mmk-st-die-ic {
@@ -488,8 +489,8 @@
   flex: 1;
   padding: 9px 11px;
   border-radius: 10px;
-  background-color: #272f3c;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: #322f2b;
+  border: 1px solid rgba(245, 235, 213, 0.08);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -516,7 +517,7 @@
 }
 
 .mmk-st-skill-ab {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 10px;
   margin-top: 1px;
 }
@@ -551,7 +552,7 @@
 
 /* Courtyard Battlemap A2-H7 */
 .mmk-st-board {
-  background-color: #171d26;
+  background-color: #211f1c;
   border: 1px solid rgba(239, 201, 129, 0.22);
   border-radius: 12px;
   padding: 8px;
@@ -575,7 +576,7 @@
   height: 38px;
   border-radius: 7px;
   background-color: #252c38;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  border: 1px solid rgba(245, 235, 213, 0.08);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -637,10 +638,10 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 11px 12px;
+  padding: 12px 8px;
   border-radius: 13px;
-  background-color: #272f3c;
-  border: 1px solid rgba(136, 97, 44, 0.26);
+  background-color: #2d2b27;
+  border: 1px solid transparent;
   margin-bottom: 8px;
   cursor: pointer;
   box-sizing: border-box;
@@ -656,14 +657,14 @@
 }
 
 .mmk-st-roster-card-active {
-  background-color: #2b323e;
-  border-color: rgba(239, 201, 129, 0.72);
+  background-color: #454d38;
+  border-color: rgba(200, 218, 170, 0.32);
 }
 
 .mmk-st-avatar-md {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 22px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
@@ -677,7 +678,7 @@
 .mmk-st-avatar-lg {
   width: 64px;
   height: 64px;
-  border-radius: 16px;
+  border-radius: 32px;
   overflow: hidden;
   border: 1px solid rgba(239, 201, 129, 0.4);
   display: flex;
@@ -726,12 +727,12 @@
 .mmk-st-hero-name {
   color: #e8dfce;
   font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
 }
 
 .mmk-st-hero-sub {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 12px;
   margin-top: 2px;
 }
@@ -745,11 +746,11 @@
 
 .mmk-st-stat-box {
   flex: 1;
-  min-width: 72px;
-  padding: 10px 6px;
+  min-width: 65px;
+  padding: 8px 4px;
   border-radius: 12px;
-  background-color: #171d26;
-  border: 1px solid rgba(136, 97, 44, 0.26);
+  background-color: #211f1c;
+  border: 1px solid transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -764,12 +765,12 @@
 
 .mmk-st-stat-box-peak {
   border-color: rgba(239, 201, 129, 0.56);
-  background-color: #2a303d;
+  background-color: #424832;
 }
 
 .mmk-st-stat-label {
-  color: rgba(232, 222, 200, 0.6);
-  font-size: 10px;
+  color: #bfb5a5;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -781,7 +782,7 @@
 }
 
 .mmk-st-stat-score {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 11px;
   margin-top: 2px;
 }
@@ -790,12 +791,12 @@
   color: #e8dfce;
   font-size: 12.5px;
   line-height: 20px;
-  background-color: #171d26;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: transparent;
+  border: 1px solid transparent;
   border-radius: 10px;
-  padding: 10px 12px;
-  margin-top: 6px;
-  margin-bottom: 10px;
+  padding: 9px 0px;
+  margin-top: 0px;
+  margin-bottom: 0px;
 }
 
 .mmk-st-form-row {
@@ -809,7 +810,7 @@
   flex: 1;
   height: 36px;
   border-radius: 9px;
-  background-color: #141921;
+  background-color: #191816;
   border: 1px solid rgba(136, 97, 44, 0.34);
   padding-left: 11px;
   padding-right: 11px;
@@ -826,9 +827,9 @@
 }
 
 .mmk-st-chat-item {
-  padding: 7px 10px;
+  padding: 5px 0px;
   border-radius: 9px;
-  background-color: #181e28;
+  background-color: transparent;
   margin-bottom: 6px;
 }
 
@@ -840,7 +841,7 @@
 
 .mmk-st-chat-text {
   color: rgba(240, 230, 210, 0.88);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 18.5px;
   margin-top: 2px;
 }
@@ -854,8 +855,8 @@
   align-items: center;
   padding: 11px 12px 11px 14px;
   border-radius: 12px;
-  background-color: #272f3c;
-  border: 1px solid rgba(136, 97, 44, 0.26);
+  background-color: #322f2b;
+  border: 1px solid transparent;
   margin-bottom: 8px;
   cursor: pointer;
   overflow: hidden;
@@ -872,16 +873,16 @@
 }
 
 .mmk-st-spine-item-active {
-  background-color: #2b323e;
+  background-color: #454d38;
   border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-book-medallion {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background-color: #171d26;
-  border: 1px solid rgba(239, 201, 129, 0.42);
+  width: 32px;
+  height: 40px;
+  border-radius: 5px;
+  background-color: #211f1c;
+  border: 1px solid rgba(255,255,255,0.12);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -901,11 +902,11 @@
 }
 
 .mmk-st-folio {
-  background-color: #202630;
+  background-color: #e9ddc4;
   border: 1px solid rgba(239, 201, 129, 0.24);
   border-top-color: rgba(255, 248, 232, 0.16);
-  border-radius: 16px;
-  padding: 22px;
+  border-radius: 15px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -915,15 +916,15 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-top: 6px;
-  margin-bottom: 12px;
+  margin-top: 18px;
+  margin-bottom: 20px;
 }
 
 .mmk-st-folio-crest {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background-color: #171d26;
+  background-color: #211f1c;
   border: 1px solid rgba(239, 201, 129, 0.42);
   display: flex;
   align-items: center;
@@ -934,32 +935,32 @@
 }
 
 .mmk-st-folio-title {
-  color: #e8dfce;
+  color: #28231c;
   font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
 }
 
 .mmk-st-folio-en {
-  color: rgba(239, 201, 129, 0.8);
+  color: #766348;
   font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 13px;
   margin-top: 2px;
 }
 
 .mmk-st-folio-body {
-  color: #e8dfce;
-  font-size: 13.5px;
-  line-height: 22px;
+  color: #463b30;
+  font-size: 15px;
+  line-height: 26px;
   max-width: 580px;
   margin-bottom: 16px;
 }
 
 .mmk-st-hook-box {
-  background-color: #171d26;
+  background-color: #423c31;
   border: 1px solid rgba(239, 201, 129, 0.34);
   border-radius: 12px;
-  padding: 13px 15px;
+  padding: 17px;
   margin-bottom: 16px;
   display: flex;
   flex-direction: column;
@@ -1000,8 +1001,8 @@
 
 .mmk-st-hook-text {
   color: #e8dfce;
-  font-size: 13px;
-  line-height: 20px;
+  font-size: 14px;
+  line-height: 23px;
 }
 
 /* ── Device Screen: Physical Twin Halo & 3x2 Telemetry Matrix ─────── */
@@ -1016,11 +1017,11 @@
 
 .mmk-st-twin-halo {
   position: relative;
-  width: 118px;
-  height: 118px;
-  border-radius: 59px;
-  border: 2.5px solid #efc981;
-  background-color: #171d26;
+  width: 124px;
+  height: 124px;
+  border-radius: 62px;
+  border: 2px solid #efc981;
+  background-color: #211f1c;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1030,24 +1031,25 @@
 }
 
 .mmk-st-twin-img {
-  width: 92px;
-  height: 92px;
-  border-radius: 46px;
+  width: 120px;
+  height: 120px;
+  border-radius: 60px;
 }
 
 .mmk-st-twin-badge {
   position: absolute;
-  right: -2px;
-  bottom: 2px;
+
   width: 32px;
   height: 32px;
   border-radius: 16px;
-  background-color: #202630;
+  background-color: #272522;
   border: 1.5px solid rgba(232, 222, 200, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
+  left: 87px;
+  top: 86px;
 }
 
 .mmk-st-twin-badge-ic {
@@ -1069,8 +1071,8 @@
   align-items: center;
   padding: 9px 12px;
   border-radius: 11px;
-  background-color: #272f3c;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: #322f2b;
+  border: 1px solid rgba(245, 235, 213, 0.08);
   margin-bottom: 7px;
   cursor: pointer;
   box-sizing: border-box;
@@ -1086,7 +1088,7 @@
 }
 
 .mmk-st-led-row-active {
-  background-color: #2b323e;
+  background-color: #454d38;
   border-color: rgba(239, 201, 129, 0.56);
 }
 
@@ -1102,14 +1104,15 @@
 
 .mmk-st-sensor-tile {
   flex: 1;
-  padding: 12px 13px;
+  padding: 12px 8px;
   border-radius: 12px;
-  background-color: #171d26;
-  border: 1px solid rgba(136, 97, 44, 0.26);
+  background-color: #211f1c;
+  border: 1px solid transparent;
   margin-right: 9px;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .mmk-st-sensor-tile:last-child {
@@ -1131,13 +1134,13 @@
 
 .mmk-st-sensor-val {
   color: #e8dfce;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   margin-top: 4px;
 }
 
 .mmk-st-sensor-sub {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 10.5px;
   margin-top: 2px;
 }
@@ -1157,12 +1160,13 @@
 }
 
 .mmk-st-terminal {
-  background-color: #141921;
-  border: 1px solid rgba(136, 97, 44, 0.24);
+  background-color: #191816;
+  border: 1px solid rgba(245, 235, 213, 0.08);
   border-radius: 11px;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
+  margin-top: 10px;
 }
 
 .mmk-st-log-line {
@@ -1172,8 +1176,35 @@
 }
 
 .mmk-st-credit-line {
-  color: #a7afbc;
+  color: #bdb3a2;
   font-size: 11px;
   line-height: 17px;
   margin-bottom: 4px;
+}
+
+.mmk-st-book-rating {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background-color: #443e32;
+}
+
+.mmk-st-location {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-right: 14px;
+  margin-bottom: 6px;
+}
+
+.mmk-st-location-text {
+  color: #604e37;
+  font-size: 13px;
+}
+
+.mmk-st-disclosure {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
 }

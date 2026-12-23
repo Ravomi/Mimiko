@@ -16,10 +16,10 @@ export interface WorldbookDeckProps {
 }
 
 const RANK_WIDE_BG: Record<number, string> = {
-  0: '#19202b',
-  1: '#222a37',
-  2: '#2b3444',
-  3: '#e8dfce',
+  0: '#34362b',
+  1: '#52483b',
+  2: '#786652',
+  3: '#e6d7bb',
 };
 
 export function WorldbookDeck({
@@ -34,6 +34,8 @@ export function WorldbookDeck({
   onOpenGrimoire,
 }: WorldbookDeckProps) {
   const deck = entries.slice(0, 4);
+  const selected = entries.find((entry) => entry.id === activeId);
+  if (selected && !deck.includes(selected)) deck[3] = selected;
   const activeIdx = Math.max(
     0,
     deck.findIndex((e) => e.id === activeId)
@@ -51,11 +53,11 @@ export function WorldbookDeck({
   const stageH = Math.max(46, panelHeight - padY * 2 - headerH - captionH - 4);
 
   // Symmetrical sculpted 3-card grimoire fan centered inside stageH
-  const fanW = clampFloat(Math.round(innerW * 0.5), 104, 124);
-  const fanH = clampFloat(Math.round(stageH * 0.86), 116, 156);
-  const centerX = (innerW - fanW) / 2;
-  const pocketTop = Math.max(6, Math.round((stageH - fanH) * 0.54));
-  const spreadX = clampFloat((innerW - fanW) * 0.42, 20, 42);
+  const fanW = clampFloat(Math.round(innerW * 0.61), 108, 190);
+  const fanH = clampFloat(Math.round(stageH * 1.06), 112, fanW * 1.6);
+  const centerX = (innerW - fanW) * 0.65;
+  const pocketTop = Math.max(10, stageH - fanH + 12);
+  const spreadX = (innerW - fanW) * 0.48;
 
   const rowGap = 6;
   const rowW = Math.max(
@@ -71,9 +73,9 @@ export function WorldbookDeck({
 
   const widePoses = [
     { left: centerX - spreadX * 0.88, top: pocketTop + 12, deg: -18, opacity: 0 },
-    { left: centerX - spreadX * 0.86, top: pocketTop + 9, deg: -12.5, opacity: 1 },
-    { left: centerX - spreadX * 0.03, top: pocketTop + 3, deg: -3.5, opacity: 1 },
-    { left: centerX + spreadX * 0.84, top: pocketTop - 2, deg: 5.5, opacity: 1 },
+    { left: centerX - spreadX * 0.8, top: pocketTop + 28, deg: -26, opacity: 1 },
+    { left: centerX, top: pocketTop + 12, deg: -19, opacity: 1 },
+    { left: centerX + spreadX * 0.94, top: pocketTop, deg: -11, opacity: 1 },
   ];
 
   return (
@@ -127,7 +129,7 @@ export function WorldbookDeck({
         {deck.map((entry, idx) => {
           const isActive = entry.id === activeId;
           const rank =
-            (idx - activeIdx - 1 + deck.length) % Math.max(1, deck.length);
+            4 - deck.length + ((idx - activeIdx - 1 + deck.length) % deck.length);
           const widePose = widePoses[rank] || widePoses[3]!;
 
           const rowLeft = idx * (rowW + rowGap);
@@ -141,9 +143,9 @@ export function WorldbookDeck({
           const useLightInk = !isMobileMode && rank === 3;
           const bgColor = isMobileMode
             ? isActive
-              ? '#283140'
-              : '#1d232e'
-            : RANK_WIDE_BG[rank] || '#222a37';
+              ? '#50583a'
+              : '#3d3935'
+            : RANK_WIDE_BG[rank] || '#52483b';
           const borderColor = isMobileMode
             ? isActive
               ? 'rgba(239, 201, 129, 0.55)'

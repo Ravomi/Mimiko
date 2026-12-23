@@ -18,7 +18,7 @@ export interface SceneLandmark {
   shortLabel: string;
   gridLabel: string;
   pose: Pick<ScenePose, 'x' | 'z'>;
-  /** Position inside the overscanned 180% x 180% world plane (0..100%). */
+  /** Position inside the overscanned world plane (0..100%). */
   worldLeftPct: number;
   worldTopPct: number;
   note: string;
@@ -37,7 +37,7 @@ export interface SceneTransforms {
   maxSafeY: number;
 }
 
-export const WORLD_OVERSCAN = 1.8;
+export const WORLD_OVERSCAN = 1.12;
 export const DEFAULT_SCENE_POSE: ScenePose = {
   x: 0,
   z: 0,
@@ -175,9 +175,10 @@ export function computeSceneTransforms(
   const vh = Math.max(200, viewportHeight);
 
   const depthT = clampFloat((pose.z + 1) / 2, 0, 1);
-  const scale = 0.86 + depthT * (1.48 - 0.86);
+  // Keep the neutral view near the original frame. Ease out beyond one step back.
+  const scale = Math.max(1, 1.1 + (depthT - 0.5) * 0.52);
 
-  // Overscanned 180% x 180% plane safety bounds so corners never reveal dark canvas.
+  // Overscanned plane safety bounds so corners never reveal dark canvas.
   const maxSafeX = Math.max(0, ((WORLD_OVERSCAN * scale - 1) * vw) / 2) * 0.84;
   const maxSafeY = Math.max(0, ((WORLD_OVERSCAN * scale - 1) * vh) / 2) * 0.84;
 
@@ -190,7 +191,8 @@ export function computeSceneTransforms(
 
   const tx = clampFloat(rawTx, -maxSafeX, maxSafeX);
   const ty = clampFloat(rawTy, -maxSafeY, maxSafeY);
-  const rollDeg = clampFloat(-pose.x * 2.2 - pose.yawOffset * 0.04, -3.5, 3.5);
+  const rollLimit = Math.min(3.5, (WORLD_OVERSCAN * scale - 1) * 8 * Math.min(vw / vh, vh / vw));
+  const rollDeg = clampFloat(-pose.x * 2.2 - pose.yawOffset * 0.04, -rollLimit, rollLimit);
 
   // 2.5D ground-grid parallax moves 1.45x faster than backdrop for tangible footsteps.
   const modX = (v: number, m: number) => (((v % m) + m) % m) - m / 2;

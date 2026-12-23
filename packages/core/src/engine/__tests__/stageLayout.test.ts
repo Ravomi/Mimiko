@@ -13,6 +13,17 @@ function intersects(a: StageBox, b: StageBox, eps = 0.5): boolean {
 }
 
 describe('stageLayout engine', () => {
+  it('aligns both columns and the rail in a portrait tablet window', () => {
+    for (const width of [710, 714, 717, 740, 764]) {
+      const { nav, pov, ctrl, personas, worldbooks, cmd } = computeStageLayout({ width, height: 844 }).boxes;
+      expect(nav.top).toBe(pov.top);
+      expect(nav.top).toBe(personas.top);
+      expect(nav.top + nav.height).toBe(cmd.top + cmd.height);
+      expect(nav.top + nav.height).toBe(worldbooks.top + worldbooks.height);
+      expect(ctrl.top + ctrl.height + 8).toBe(cmd.top);
+    }
+  });
+
   it('interpolates continuously without abrupt jumps across 1280px -> 380px', () => {
     let prev = computeStageLayout({ width: 1280, height: 720, mobileTab: 'view' });
     const keys: Array<keyof typeof prev.boxes> = [
@@ -26,6 +37,7 @@ describe('stageLayout engine', () => {
 
     for (let w = 1278; w >= 380; w -= 2) {
       const next = computeStageLayout({ width: w, height: 720, mobileTab: 'view' });
+      expect(intersects(next.boxes.cmd, next.boxes.ctrl)).toBe(false);
       for (const key of keys) {
         const a = prev.boxes[key];
         const b = next.boxes[key];
@@ -127,7 +139,8 @@ describe('stageLayout engine', () => {
 
     const tablet = computeStageLayout({ width: 768, height: 1024, mobileTab: 'view' });
     expect(tablet.boxes.nav.height).toBeGreaterThan(900);
-    expect(tablet.boxes.ctrl.top + tablet.boxes.ctrl.height).toBe(1014);
+    expect(tablet.boxes.cmd.top + tablet.boxes.cmd.height).toBe(1014);
+    expect(tablet.boxes.ctrl.top + tablet.boxes.ctrl.height + 8).toBe(tablet.boxes.cmd.top);
     expect(tablet.horizontalCardsProgress).toBe(0);
 
     const splitMobile = computeStageLayout({ width: 577, height: 848, mobileTab: 'view' });

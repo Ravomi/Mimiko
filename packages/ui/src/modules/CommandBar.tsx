@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from '@lynx-js/react';
 import { QUICK_PROMPTS } from '@mimiko/core';
 import { sfIcons } from '../icons/sfIcons';
+import './SidePanels.css';
 
 export interface CommandBarProps {
   placeholder?: string;
@@ -88,7 +89,7 @@ export function CommandBar({
           id="mmk-cmd-input"
           className="mmk-cmd-input"
           placeholder={placeholder}
-          placeholder-color="rgba(232, 222, 200, 0.56)"
+          placeholder-color="rgba(238, 228, 211, 0.78)"
           confirm-type="send"
           maxlength={160}
           bindinput={handleInput}

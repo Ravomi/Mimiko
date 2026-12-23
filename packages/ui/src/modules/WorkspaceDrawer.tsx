@@ -16,6 +16,7 @@ import type {
   WorldbookEntry,
   WorkspaceSection,
 } from '@mimiko/core';
+import miniBase from '../assets/mini-base.jpg';
 import avatarBard from '../assets/avatar-bard.jpg';
 import { getDieIcon, sfIcons } from '../icons/sfIcons';
 import { BrassSlider } from './MiniControlPanel';
@@ -149,9 +150,9 @@ const BOOK_FILTERS = ['全部', '地理', '城市', '地下城', '核心设定']
 
 const SPINE_COLORS: Record<WorldbookEntry['coverTone'], string> = {
   parchment: '#e8dfce',
-  moss: '#efc981',
-  slate: '#b69aeb',
-  clay: '#c76555',
+  moss: '#4d5a40',
+  slate: '#46596b',
+  clay: '#884c3f',
 };
 
 const LED_THEMES: Array<{
@@ -201,9 +202,9 @@ const LANDMARK_BADGE: Record<string, string> = {
 };
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
-  olive: '#26303e',
-  brass: '#29243b',
-  terracotta: '#342628',
+  olive: '#535a40',
+  brass: '#4c405b',
+  terracotta: '#6f4336',
 };
 
 function fmtSigned(n: number): string {
@@ -259,6 +260,8 @@ export function WorkspaceDrawer({
   const [localRollMode, setLocalRollMode] = useState<DiceRollMode>('normal');
   const [localDiceMod, setLocalDiceMod] = useState<number>(0);
   const [localLed, setLocalLed] = useState<LedTheme>('amber');
+  const [showCredits, setShowCredits] = useState(false);
+  const [showLogs, setShowLogs] = useState(false);
   const [bookFilter, setBookFilter] = useState<string>('全部');
   const [newLoreTitle, setNewLoreTitle] = useState<string>('');
   const [newLoreSummary, setNewLoreSummary] = useState<string>('');
@@ -702,11 +705,11 @@ export function WorkspaceDrawer({
                       ? 'mmk-st-col-left mmk-st-col-left-mob'
                       : 'mmk-st-col-left'
                   }
-                  style={!isMobile ? { width: '320px', flexShrink: 0 } : undefined}
+                  style={!isMobile ? { width: '31%', minWidth: '236px', flexShrink: 0 } : undefined}
                 >
                   <view className="mmk-st-pane">
                     <view className="mmk-st-pane-head">
-                      <text className="mmk-st-pane-title">全部角色预设</text>
+                      <text className="mmk-st-pane-title">角色预设</text>
                       <view
                         className="mmk-st-secondary-btn"
                         data-testid="persona-add-preset"
@@ -731,7 +734,10 @@ export function WorkspaceDrawer({
                               ? 'mmk-st-roster-card mmk-st-roster-card-active'
                               : 'mmk-st-roster-card'
                           }
-                          bindtap={() => onSelectPersona(persona.id)}
+                          bindtap={() => {
+                            if (!isActive) setPromptDraft('');
+                            onSelectPersona(persona.id);
+                          }}
                         >
                           <view
                             className={
@@ -742,9 +748,9 @@ export function WorkspaceDrawer({
                             style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
                           >
                             <image
-                              className="mmk-st-ic-30"
-                              src={getPersonaIcon(persona.id)}
-                              mode="aspectFit"
+                              className={ persona.id === 'bard' ? 'mmk-st-avatar-fill' : 'mmk-st-ic-30' }
+                              src={ persona.id === 'bard' ? avatarBard : getPersonaIcon(persona.id) }
+                              mode={ persona.id === 'bard' ? 'aspectFill' : 'aspectFit' }
                             />
                           </view>
                           <view className="mmk-persona-info">
@@ -784,9 +790,9 @@ export function WorkspaceDrawer({
                           }}
                         >
                           <image
-                            className="mmk-st-ic-38"
-                            src={getPersonaIcon(activePersona.id)}
-                            mode="aspectFit"
+                            className={ activePersona.id === 'bard' ? 'mmk-st-avatar-fill' : 'mmk-st-ic-38' }
+                            src={ activePersona.id === 'bard' ? avatarBard : getPersonaIcon(activePersona.id) }
+                            mode={ activePersona.id === 'bard' ? 'aspectFill' : 'aspectFit' }
                           />
                         </view>
                         <view style={{ flex: 1, minWidth: 0 }}>
@@ -859,6 +865,25 @@ export function WorkspaceDrawer({
                       ))}
                     </view>
 
+                    <view
+                      className="mmk-st-chip-row"
+                      style={{ marginTop: '5px', marginBottom: '12px' }}
+                    >
+                      {AUDITION_PROMPTS.map((item) => (
+                        <view
+                          key={item.label}
+                          className="mmk-st-chip mmk-st-chip-brass mmk-st-chip-row-ic"
+                          bindtap={() => onSubmitPrompt?.(item.prompt)}
+                        >
+                          <image className="mmk-st-btn-ic" src={sfIcons.waveform} mode="aspectFit" />
+                          <text className="mmk-st-chip-text">
+                            {`试音 · ${item.label}`}
+                          </text>
+                        </view>
+                      ))}
+                    </view>
+
+                    <text className="mmk-st-pane-title">角色设定</text>
                     <text className="mmk-st-quote">
                       {activePersona.systemPrompt}
                     </text>
@@ -866,7 +891,8 @@ export function WorkspaceDrawer({
                     <view className="mmk-st-form-row">
                       <input
                         className="mmk-st-input"
-                        placeholder="自定义角色系统提示词..."
+                        key={activePersona.id}
+                        placeholder="输入新的角色设定"
                         placeholder-color="rgba(232,222,200,0.45)"
                         bindinput={(e: { detail?: { value?: string } }) =>
                           setPromptDraft(e?.detail?.value ?? '')
@@ -884,23 +910,6 @@ export function WorkspaceDrawer({
                       >
                         <text className="mmk-st-secondary-text">更新设定</text>
                       </view>
-                    </view>
-
-                    <view
-                      className="mmk-st-chip-row"
-                      style={{ marginTop: '14px' }}
-                    >
-                      {AUDITION_PROMPTS.map((item) => (
-                        <view
-                          key={item.label}
-                          className="mmk-st-chip mmk-st-chip-brass"
-                          bindtap={() => onSubmitPrompt?.(item.prompt)}
-                        >
-                          <text className="mmk-st-chip-text">
-                            {`试音 · ${item.label}`}
-                          </text>
-                        </view>
-                      ))}
                     </view>
 
                     {chatHistory.length > 0 ? (
@@ -961,6 +970,9 @@ export function WorkspaceDrawer({
                       ))}
                     </view>
 
+                    {!filteredBooks.length ? (
+                      <text className="mmk-st-muted">这个分类还没有词条</text>
+                    ) : null}
                     {filteredBooks.map((book) => {
                       const isActive = book.id === activeWorldbookId;
                       return (
@@ -976,14 +988,14 @@ export function WorkspaceDrawer({
                           <view
                             className="mmk-st-book-medallion"
                             style={{
-                              borderColor: SPINE_COLORS[book.coverTone],
+                              backgroundColor: SPINE_COLORS[book.coverTone],
                             }}
                           >
                             <image
                               className="mmk-st-ic-20"
                               src={
-                                book.coverTone === 'slate'
-                                  ? sfIcons.sparkleArcane
+                                book.coverTone === 'parchment'
+                                  ? sfIcons.codexDark
                                   : sfIcons.codexLight
                               }
                               mode="aspectFit"
@@ -1067,10 +1079,10 @@ export function WorkspaceDrawer({
                 <view className="mmk-st-col-right">
                   <view className="mmk-st-folio">
                     <view className="mmk-st-pane-head" style={{ marginBottom: '4px' }}>
-                      <text className="mmk-st-muted" style={{ color: '#e6c27a', fontWeight: '600' }}>
+                      <text className="mmk-st-muted" style={{ color: '#786044', fontWeight: '600' }}>
                         {activeWorldbook.regionLabel || activeWorldbook.titleZh}
                       </text>
-                      <view className="mmk-st-badge-brass">
+                      <view className="mmk-st-book-rating">
                         <text className="mmk-st-badge-text">
                           {activeWorldbook.threatLevel || 'CR 2–4'}
                         </text>
@@ -1078,12 +1090,12 @@ export function WorkspaceDrawer({
                     </view>
 
                     <view className="mmk-st-folio-hero">
-                      <view className="mmk-st-folio-crest">
+                      <view className="mmk-st-folio-crest" style={{ backgroundColor: SPINE_COLORS[activeWorldbook.coverTone] }}>
                         <image
                           className="mmk-st-ic-24"
                           src={
-                            activeWorldbook.coverTone === 'slate'
-                              ? sfIcons.sparkleArcane
+                            activeWorldbook.coverTone === 'parchment'
+                              ? sfIcons.codexDark
                               : sfIcons.codexLight
                           }
                           mode="aspectFit"
@@ -1102,6 +1114,7 @@ export function WorkspaceDrawer({
                       {activeWorldbook.summary}
                     </text>
 
+                    {activeWorldbook.activeHook ? (
                     <view className="mmk-st-hook-box">
                       <view className="mmk-st-hook-head">
                         <image
@@ -1109,13 +1122,14 @@ export function WorkspaceDrawer({
                           src={sfIcons.sparkleBrass}
                           mode="aspectFit"
                         />
-                        <text className="mmk-st-hook-label">当前探索钩子</text>
+                        <text className="mmk-st-hook-label">探索线索</text>
                       </view>
                       <text className="mmk-st-hook-text">
                         {activeWorldbook.activeHook || activeWorldbook.summary}
                       </text>
                     </view>
 
+                    ) : null}
                     {activeWorldbook.keyLocations?.length ? (
                       <view
                         className="mmk-st-chip-row"
@@ -1124,21 +1138,21 @@ export function WorkspaceDrawer({
                         {activeWorldbook.keyLocations.map((loc) => (
                           <view
                             key={loc}
-                            className="mmk-st-chip mmk-st-chip-row-ic"
+                            className="mmk-st-location"
                           >
                             <image
                               className="mmk-st-chip-ic"
-                              src={sfIcons.compass}
+                              src={sfIcons.codexDark}
                               mode="aspectFit"
                             />
-                            <text className="mmk-st-chip-text">{loc}</text>
+                            <text className="mmk-st-location-text">{loc}</text>
                           </view>
                         ))}
                       </view>
                     ) : null}
 
                     <text
-                      className="mmk-st-muted"
+                      className="mmk-st-location-text"
                       style={{ marginBottom: '16px' }}
                     >
                       {`标签：${activeWorldbook.tags.join(' · ')}`}
@@ -1159,7 +1173,7 @@ export function WorkspaceDrawer({
                         mode="aspectFit"
                       />
                       <text className="mmk-st-primary-btn-text">
-                        注入当前探索情境
+                        在探索中使用此线索
                       </text>
                     </view>
                   </view>
@@ -1193,7 +1207,7 @@ export function WorkspaceDrawer({
                       >
                         <image
                           className="mmk-st-twin-img"
-                          src={avatarBard}
+                          src={miniBase}
                           mode="aspectFill"
                         />
                         <view className="mmk-st-twin-badge">
@@ -1270,13 +1284,13 @@ export function WorkspaceDrawer({
                           onChangePitch(12);
                         }}
                       >
-                        <text className="mmk-st-chip-text">云台归零校准</text>
+                        <text className="mmk-st-chip-text">重置云台</text>
                       </view>
                       <view
                         className="mmk-st-chip"
                         bindtap={() => onChangeSpeed(62)}
                       >
-                        <text className="mmk-st-chip-text">轮组编码器自检</text>
+                        <text className="mmk-st-chip-text">重置轮速</text>
                       </view>
                     </view>
                   </view>
@@ -1285,7 +1299,7 @@ export function WorkspaceDrawer({
                 <view className="mmk-st-col-right">
                   <view className="mmk-st-pane">
                     <view className="mmk-st-pane-head">
-                      <text className="mmk-st-pane-title">传感器遥测矩阵</text>
+                      <text className="mmk-st-pane-title">设备状态</text>
                     </view>
 
                     <view className="mmk-st-sensor-row">
@@ -1315,7 +1329,7 @@ export function WorkspaceDrawer({
                             src={sfIcons.waveform}
                             mode="aspectFit"
                           />
-                          <text className="mmk-st-stat-label">双模链路</text>
+                          <text className="mmk-st-stat-label">连接信号</text>
                         </view>
                         <text className="mmk-st-sensor-val">-42dBm</text>
                         <text className="mmk-st-sensor-sub">延迟 14ms · 稳定</text>
@@ -1370,7 +1384,7 @@ export function WorkspaceDrawer({
                             src={sfIcons.navPovActive}
                             mode="aspectFit"
                           />
-                          <text className="mmk-st-stat-label">视频管线</text>
+                          <text className="mmk-st-stat-label">视频规格</text>
                         </view>
                         <text className="mmk-st-sensor-val">1080p@30</text>
                         <text className="mmk-st-sensor-sub">
@@ -1389,7 +1403,7 @@ export function WorkspaceDrawer({
                       className="mmk-st-pane-title"
                       style={{ marginBottom: '10px' }}
                     >
-                      镜头视频源插槽
+                      镜头来源
                     </text>
                     <view className="mmk-st-seg-inline" style={{ marginBottom: '0px' }}>
                       {(
@@ -1423,12 +1437,11 @@ export function WorkspaceDrawer({
                   </view>
 
                   <view className="mmk-st-pane">
-                    <text
-                      className="mmk-st-pane-title"
-                      style={{ marginBottom: '10px' }}
-                    >
-                      硬件遥测终端
-                    </text>
+                    <view className="mmk-st-disclosure" bindtap={() => setShowLogs(!showLogs)}>
+                      <text className="mmk-st-pane-title">指令日志</text>
+                      <text className="mmk-st-muted">{showLogs ? '收起 −' : '展开 ＋'}</text>
+                    </view>
+                    {showLogs ? (
                     <view className="mmk-st-terminal">
                       {commandLogs.length > 0 ? (
                         commandLogs.slice(0, 8).map((line, idx) => (
@@ -1442,21 +1455,24 @@ export function WorkspaceDrawer({
                         </text>
                       )}
                     </view>
+                    ) : null}
                   </view>
 
                   <view className="mmk-st-pane">
-                    <view className="mmk-st-pane-head" style={{ marginBottom: '8px' }}>
-                      <text className="mmk-st-pane-title">开源与图标素材致谢</text>
-                      <view className="mmk-st-badge-brass">
-                        <text className="mmk-st-badge-text">ICONIFY 80/20</text>
-                      </view>
+                    <view className="mmk-st-disclosure" bindtap={() => setShowCredits(!showCredits)}>
+                      <text className="mmk-st-muted">开源与图标素材致谢</text>
+                      <text className="mmk-st-muted">{showCredits ? '收起 −' : '展开 ＋'}</text>
                     </view>
+                    {showCredits ? (
+                    <view style={{ marginTop: '10px' }}>
                     <text className="mmk-st-credit-line">
                       • Phosphor Icons — Helena Zhang &amp; Tobias Fried（MIT License），承担日常导航与常规操作图标（Regular / Gold Duotone）。
                     </text>
                     <text className="mmk-st-credit-line">
                       • Game-icons.net — Lorc、Delapouite、Skoll 及社区作者（CC BY 3.0），承担 D4–D20 多面骰、职业徽记与典籍封印；已按 Mimiko 古金币 / 奥术紫配色与尺寸统一重绘。
                     </text>
+                    </view>
+                    ) : null}
                   </view>
                 </view>
               </view>

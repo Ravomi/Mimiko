@@ -18,11 +18,11 @@ interface AffinityRingProps {
   percent: number;
   size: number;
   fontSize: string;
+  arcColor?: string;
 }
 
-export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
+export function AffinityRing({ percent, size, fontSize, arcColor = '#efc981' }: AffinityRingProps) {
   const pct = clampFloat(Math.round(percent), 0, 100);
-  const arcColor = '#efc981';
   const dim = 'transparent';
   const half = size / 2;
   const rightDeg = -135 + clampFloat(pct, 0, 50) * 3.6;
@@ -103,9 +103,9 @@ export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
 }
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
-  olive: '#26303e',
-  brass: '#29243b',
-  terracotta: '#342628',
+  olive: '#393e28',
+  brass: '#483a60',
+  terracotta: '#694334',
 };
 
 export function getPersonaIcon(personaId: string): string {
@@ -127,19 +127,22 @@ export function PersonaPanel({
   onOpenStudio,
 }: PersonaPanelProps) {
   const visible = personas.slice(0, 3);
+  const selected = personas.find((persona) => persona.id === activePersonaId);
+  if (selected && !visible.includes(selected)) visible[2] = selected;
   const v = clampFloat(horizontalProgress, 0, 1);
   const isMobileMode = v >= 0.5;
 
   const headerH = isMobileMode ? 24 : 40;
-  const bodyPadX = 11;
-  const bodyPadY = isMobileMode ? 7 : 12;
-  const innerW = Math.max(150, panelWidth - bodyPadX * 2);
-  const stageH = Math.max(44, panelHeight - headerH - bodyPadY * 2);
+  const bodyPadX = isMobileMode ? 11 : 0;
+  const bodyPadY = isMobileMode ? 7 : 0;
+  const headerGap = isMobileMode ? 0 : 10;
+  const innerW = Math.max(150, panelWidth - bodyPadX * 2 - 2);
+  const stageH = Math.max(44, panelHeight - headerH - headerGap - bodyPadY * 2 - 2);
 
   const count = Math.max(1, visible.length);
-  const vGap = 10;
+  const overlap = clampFloat(stageH / 15, 10, 24);
   const vW = innerW;
-  const vH = clampFloat((stageH - vGap * (count - 1)) / count, 52, 98);
+  const vH = stageH / count;
 
   const hGap = 6;
   const activeIdx = Math.max(
@@ -169,26 +172,21 @@ export function PersonaPanel({
 
   return (
     <view
-      className={
-        focused
-          ? 'mmk-card-fill mmk-unified-panel mmk-panel-focused'
-          : 'mmk-card-fill mmk-unified-panel'
-      }
+      className={`mmk-card-fill mmk-unified-panel${isMobileMode ? '' : ' mmk-roster'}${focused ? ' mmk-panel-focused' : ''}`}
     >
       <view
         className={
           isMobileMode
             ? 'mmk-unified-panel-head mmk-unified-panel-head-mobile'
-            : 'mmk-unified-panel-head'
+            : 'mmk-unified-panel-head mmk-roster-title'
         }
+        style={{ height: `${headerH}px`, marginBottom: `${headerGap}px` }}
         bindtap={onOpenStudio}
       >
         <text className="mmk-panel-title">
           {isMobileMode ? '切换人设 / Personas' : '人设切换 / Personas'}
         </text>
-        <text className="mmk-editorial-micro">
-          {`${String(personas.length).padStart(2, '0')} PRESETS ›`}
-        </text>
+        <text className="mmk-roster-more">›</text>
       </view>
 
       <view
@@ -206,24 +204,24 @@ export function PersonaPanel({
         >
           {visible.map((persona, idx) => {
             const isActive = persona.id === activePersonaId;
-            const vTop = idx * (vH + vGap);
+            const vTop = idx * vH;
             const hTargetW = idx === activeIdx ? activeMobW : otherMobW;
             const hLeft = mobLefts[idx] ?? 0;
 
             const left = lerp(0, hLeft, p1);
             const cardW = lerp(vW, hTargetW, p1);
             const top = lerp(vTop, hTop, p2);
-            const cardH = lerp(vH, hH, p2);
+            const fold = idx < count - 1 ? overlap * (1 - p2) : 0;
+            const cardH = lerp(vH, hH, p2) + fold;
 
-            const isCompact = cardW < 168;
-            const isNarrowWide = !isMobileMode && !isCompact && cardW < 214;
+            const isCompact = isMobileMode || cardW < 168;
+            const isNarrowWide = !isMobileMode && !isCompact && cardW < 250;
             const showEn = cardW >= 134;
             const hideRing = cardW < 84;
-            const showWideMedallion = !isMobileMode && !isCompact;
-            const showMobAvatar = isMobileMode && isActive && cardW >= 124;
+            const showIcon = !isCompact || cardW >= 154 || (isActive && cardW >= 132);
             const ringSize = isCompact ? 24 : isNarrowWide ? 32 : cardW >= 220 ? 44 : 38;
             const ringFont = isCompact ? '7.5px' : isNarrowWide ? '10px' : '11.5px';
-            const titleSize = isCompact ? '9.5px' : isNarrowWide ? '12.5px' : '14px';
+            const titleSize = isCompact ? (cardW >= 150 ? '12px' : '9.5px') : isNarrowWide ? '13px' : '15px';
 
             return (
               <view
@@ -238,43 +236,23 @@ export function PersonaPanel({
                   top: `${top.toFixed(1)}px`,
                   width: `${cardW.toFixed(1)}px`,
                   height: `${cardH.toFixed(1)}px`,
-                  paddingLeft: isCompact ? '6px' : isNarrowWide ? '9px' : '12px',
-                  paddingRight: isCompact ? '5px' : isNarrowWide ? '8px' : '12px',
+                  paddingLeft: isCompact ? '6px' : isNarrowWide ? '12px' : '18px',
+                  paddingRight: isCompact ? '5px' : isNarrowWide ? '12px' : '16px',
                   paddingTop: isCompact ? '4px' : '10px',
-                  paddingBottom: isCompact ? '4px' : '10px',
-                  borderRadius: isCompact ? '24px' : '14px',
+                  paddingBottom: `${fold + (isCompact ? 4 : 10)}px`,
+                  borderRadius: isCompact ? '14px' : '20px',
+                  backgroundColor: isActive ? '#50583a' : idx % 2 ? '#393531' : '#322f2c',
+                  borderColor: isActive ? '#737b52' : '#49443e',
                 }}
                 bindtap={() => onSelectPersona(persona.id)}
               >
-                {showMobAvatar ? (
+                {showIcon ? (
                   <view
-                    className="mmk-persona-mini-avatar mmk-persona-mini-monogram"
+                    className={isCompact ? 'mmk-persona-mini-avatar mmk-persona-mini-monogram' : 'mmk-profession-badge'}
                     style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
                   >
                     <image
-                      className="mmk-sf-icon-xs"
-                      src={getPersonaIcon(persona.id)}
-                      mode="aspectFit"
-                    />
-                  </view>
-                ) : null}
-
-                {showWideMedallion ? (
-                  <view
-                    className={
-                      persona.accent === 'brass'
-                        ? 'mmk-persona-medallion mmk-persona-medallion-arcane'
-                        : 'mmk-persona-medallion'
-                    }
-                    style={{
-                      backgroundColor: AVATAR_TONE[persona.accent],
-                      width: isNarrowWide ? '32px' : cardW >= 220 ? '42px' : '34px',
-                      height: isNarrowWide ? '32px' : cardW >= 220 ? '42px' : '34px',
-                      marginRight: isNarrowWide ? '8px' : '11px',
-                    }}
-                  >
-                    <image
-                      className="mmk-persona-medallion-icon"
+                      className={isCompact ? 'mmk-sf-icon-xs' : 'mmk-profession-icon'}
                       src={getPersonaIcon(persona.id)}
                       mode="aspectFit"
                     />
@@ -284,7 +262,7 @@ export function PersonaPanel({
                 <view className="mmk-persona-info">
                   <text
                     className="mmk-persona-zh"
-                    style={{ fontSize: titleSize, lineHeight: isCompact ? '12px' : '18px' }}
+                    style={{ fontSize: titleSize, lineHeight: isCompact ? '12px' : '21px' }}
                   >
                     {persona.nameZh}
                   </text>
@@ -292,15 +270,11 @@ export function PersonaPanel({
                     <text
                       className={isCompact ? 'mmk-persona-en' : 'mmk-persona-sub-line'}
                       style={{
-                        fontSize: isCompact ? '7.5px' : isNarrowWide ? '10px' : '11px',
+                        fontSize: isCompact ? (cardW >= 154 ? '9px' : '7.5px') : isNarrowWide ? '10px' : '11px',
                         marginTop: isCompact ? '1px' : '2px',
                       }}
                     >
-                      {isCompact
-                        ? persona.nameEn
-                        : persona.classTitle && cardW >= 228
-                          ? `${persona.classTitle}`
-                          : persona.nameEn}
+                      {persona.nameEn}
                     </text>
                   ) : null}
                 </view>
@@ -309,6 +283,7 @@ export function PersonaPanel({
                   <view style={{ marginLeft: isCompact ? '3px' : '8px' }}>
                     <AffinityRing
                       percent={persona.affinityPercent}
+                      arcColor={persona.accent === 'brass' ? '#abb98b' : '#dfbb78'}
                       size={ringSize}
                       fontSize={ringFont}
                     />

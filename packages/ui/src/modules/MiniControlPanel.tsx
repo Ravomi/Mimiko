@@ -105,13 +105,14 @@ export function MiniControlPanel({
         <view className="mmk-ctrl-header-col">
           {isCompactHeader ? (
             <text className="mmk-ctrl-title">
-              微缩模型控制 · 底盘与镜头
+              微缩模型控制
             </text>
           ) : (
             <text className="mmk-ctrl-title">
-              智能微缩模型控制（内置滚轮底盘 · 胸口镜头）
+              微缩模型控制 · 底盘与镜头
             </text>
           )}
+          <text className="mmk-ctrl-sub-block">Miniature Control</text>
         </view>
 
         <view className="mmk-ctrl-grid">
@@ -226,7 +227,7 @@ export function MiniControlPanel({
                   src={sfIcons.left}
                   mode="aspectFit"
                 />
-                <text className="mmk-ctrl-wide-btn-text">左/</text>
+                <text className="mmk-ctrl-wide-btn-text">左转</text>
               </view>
               <view className="mmk-turn-divider" />
               <view
@@ -254,7 +255,7 @@ export function MiniControlPanel({
                 src={sfIcons.hop}
                 mode="aspectFit"
               />
-              <text className="mmk-ctrl-wide-btn-text">轻蹦跳跃</text>
+              <text className="mmk-ctrl-wide-btn-text">跳跃</text>
             </view>
             <view
               className={

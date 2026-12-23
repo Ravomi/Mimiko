@@ -1,5 +1,7 @@
 import { clampFloat, smoothstep } from '@mimiko/core';
 import type { MobileTab, WorkspaceSection } from '@mimiko/core';
+import star from '../assets/icons/rail-star.png';
+import bard from '../assets/avatar-bard.jpg';
 import { sfIcons } from '../icons/sfIcons';
 import { getPersonaIcon } from './PersonaPanel';
 
@@ -85,11 +87,12 @@ export function NavRail({
   const capsuleOpacity = clampFloat(1 - compactVertT * 1.35, 0, 1);
   const tabOpacity = clampFloat(horizT, 0, 1);
 
-  const topCircleSize = clampFloat(Math.round(width), 44, 52);
-  const capsuleTop = topCircleSize + 10;
+  const topCircleSize = clampFloat(Math.round(width), 44, 64);
+  const capsuleTop = topCircleSize + 16;
   const capsuleH = Math.max(46, height - capsuleTop);
-  const avatarSize = clampFloat(Math.round(width - 14), 32, 38);
+  const avatarSize = clampFloat(Math.round(width - 12), 32, 52);
 
+  const stride = clampFloat((capsuleH - avatarSize - 34) / 5, 24, 52);
   return (
     <view className="mmk-nav-root">
       {/* Wide vertical split rail: circular brass sparkle badge + outline/fill SF Symbol capsule */}
@@ -117,7 +120,7 @@ export function NavRail({
         >
           <image
             className="mmk-sf-icon-brand"
-            src={sfIcons.mimikoBrand}
+            src={star}
             mode="aspectFit"
           />
         </view>
@@ -140,6 +143,7 @@ export function NavRail({
               return (
                 <view
                   key={item.id}
+                  style={{ height: `${stride - 4}px` }}
                   data-testid={`nav-${item.id}`}
                   className={
                     isActive
@@ -154,12 +158,11 @@ export function NavRail({
                     }
                   }}
                 >
-                  {isActive ? <view className="mmk-rail-active-bar" /> : null}
                   <image
                     className="mmk-sf-icon-nav"
                     src={isActive ? item.activeIcon : item.icon}
                     mode="aspectFit"
-                    style={{ opacity: isActive ? 1 : 0.78 }}
+                    style={{ opacity: isActive ? 1 : 0.94 }}
                   />
                 </view>
               );
@@ -176,9 +179,9 @@ export function NavRail({
             bindtap={onCyclePersona}
           >
             <image
-              className="mmk-sf-icon-lg"
-              src={getPersonaIcon(activePersonaId)}
-              mode="aspectFit"
+              className={activePersonaId === 'bard' ? 'mmk-rail-avatar' : 'mmk-sf-icon-lg'}
+              src={activePersonaId === 'bard' ? bard : getPersonaIcon(activePersonaId)}
+              mode="aspectFill"
             />
           </view>
         </view>

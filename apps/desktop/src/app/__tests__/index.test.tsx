@@ -30,7 +30,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     fireEvent.tap(getByText('后退'));
     expect((await findAllByText('指令：后退')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('左/'));
+    fireEvent.tap(getByText('左转'));
     expect((await findAllByText('左转 -15°')).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.tap(getByText('右转'));
@@ -42,7 +42,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     fireEvent.tap(getByText('俯仰'));
     expect((await findAllByText('俯仰校准 +24°')).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.tap(getByText('轻蹦跳跃'));
+    fireEvent.tap(getByText('跳跃'));
     expect((await findAllByText('指令：轻蹦跳跃')).length).toBeGreaterThanOrEqual(1);
   });
 
@@ -271,6 +271,7 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     fireEvent.tap(getByTestId('studio-tab-device'));
     fireEvent.tap(getByTestId('led-arcane'));
     expect((await findAllByText(/奥术幽蓝/)).length).toBeGreaterThanOrEqual(1);
+    fireEvent.tap(await findByText('开源与图标素材致谢'));
     expect((await findAllByText(/Game-icons\.net/)).length).toBeGreaterThanOrEqual(1);
     expect((await findAllByText(/Phosphor Icons/)).length).toBeGreaterThanOrEqual(1);
   });
