@@ -146,9 +146,11 @@ export function PersonaPanel({
     0,
     visible.findIndex((p) => p.id === activePersonaId)
   );
-  const activeMobW = clampFloat(Math.round(innerW * 0.44), 134, 166);
+  const activeMobW = Math.round(
+    clampFloat(innerW * 0.44, Math.min(132, innerW * 0.45), 184)
+  );
   const otherMobW = Math.max(
-    58,
+    36,
     (innerW - activeMobW - hGap * Math.max(0, count - 1)) /
       Math.max(1, count - 1)
   );
@@ -214,13 +216,14 @@ export function PersonaPanel({
             const cardH = lerp(vH, hH, p2);
 
             const isCompact = cardW < 168;
+            const isNarrowWide = !isMobileMode && !isCompact && cardW < 214;
             const showEn = cardW >= 134;
             const hideRing = cardW < 84;
             const showWideMedallion = !isMobileMode && !isCompact;
             const showMobAvatar = isMobileMode && isActive && cardW >= 124;
-            const ringSize = isCompact ? 24 : cardW >= 220 ? 44 : 38;
-            const ringFont = isCompact ? '7.5px' : '11.5px';
-            const titleSize = isCompact ? '9.5px' : '14px';
+            const ringSize = isCompact ? 24 : isNarrowWide ? 32 : cardW >= 220 ? 44 : 38;
+            const ringFont = isCompact ? '7.5px' : isNarrowWide ? '10px' : '11.5px';
+            const titleSize = isCompact ? '9.5px' : isNarrowWide ? '12.5px' : '14px';
 
             return (
               <view
@@ -235,8 +238,8 @@ export function PersonaPanel({
                   top: `${top.toFixed(1)}px`,
                   width: `${cardW.toFixed(1)}px`,
                   height: `${cardH.toFixed(1)}px`,
-                  paddingLeft: isCompact ? '6px' : '12px',
-                  paddingRight: isCompact ? '5px' : '12px',
+                  paddingLeft: isCompact ? '6px' : isNarrowWide ? '9px' : '12px',
+                  paddingRight: isCompact ? '5px' : isNarrowWide ? '8px' : '12px',
                   paddingTop: isCompact ? '4px' : '10px',
                   paddingBottom: isCompact ? '4px' : '10px',
                   borderRadius: isCompact ? '24px' : '14px',
@@ -265,8 +268,9 @@ export function PersonaPanel({
                     }
                     style={{
                       backgroundColor: AVATAR_TONE[persona.accent],
-                      width: cardW >= 220 ? '42px' : '34px',
-                      height: cardW >= 220 ? '42px' : '34px',
+                      width: isNarrowWide ? '32px' : cardW >= 220 ? '42px' : '34px',
+                      height: isNarrowWide ? '32px' : cardW >= 220 ? '42px' : '34px',
+                      marginRight: isNarrowWide ? '8px' : '11px',
                     }}
                   >
                     <image
@@ -288,7 +292,7 @@ export function PersonaPanel({
                     <text
                       className={isCompact ? 'mmk-persona-en' : 'mmk-persona-sub-line'}
                       style={{
-                        fontSize: isCompact ? '7.5px' : '11px',
+                        fontSize: isCompact ? '7.5px' : isNarrowWide ? '10px' : '11px',
                         marginTop: isCompact ? '1px' : '2px',
                       }}
                     >

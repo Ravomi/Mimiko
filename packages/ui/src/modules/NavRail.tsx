@@ -81,7 +81,8 @@ export function NavRail({
   const compactVertT = smoothstep(260, 90, height);
   const horizT = smoothstep(72, 200, width);
 
-  const wideOpacity = clampFloat(1 - compactVertT * 1.35, 0, 1);
+  const brandOpacity = clampFloat(1 - horizT * 1.35, 0, 1);
+  const capsuleOpacity = clampFloat(1 - compactVertT * 1.35, 0, 1);
   const tabOpacity = clampFloat(horizT, 0, 1);
 
   const topCircleSize = clampFloat(Math.round(width), 44, 52);
@@ -95,8 +96,9 @@ export function NavRail({
       <view
         className="mmk-nav-wide-layer"
         style={{
-          opacity: Number(wideOpacity.toFixed(2)),
-          pointerEvents: wideOpacity < 0.25 ? 'none' : 'auto',
+          opacity: 1,
+          pointerEvents:
+            brandOpacity < 0.25 && capsuleOpacity < 0.25 ? 'none' : 'auto',
         }}
       >
         <view
@@ -108,6 +110,8 @@ export function NavRail({
             width: `${topCircleSize}px`,
             height: `${topCircleSize}px`,
             borderRadius: `${topCircleSize / 2}px`,
+            opacity: Number(brandOpacity.toFixed(2)),
+            pointerEvents: brandOpacity < 0.25 ? 'none' : 'auto',
           }}
           bindtap={onBrandTap}
         >
@@ -126,6 +130,8 @@ export function NavRail({
             width: `${width.toFixed(1)}px`,
             height: `${capsuleH.toFixed(1)}px`,
             borderRadius: `${(width / 2).toFixed(1)}px`,
+            opacity: Number(capsuleOpacity.toFixed(2)),
+            pointerEvents: capsuleOpacity < 0.25 ? 'none' : 'auto',
           }}
         >
           <view className="mmk-rail-icon-stack">

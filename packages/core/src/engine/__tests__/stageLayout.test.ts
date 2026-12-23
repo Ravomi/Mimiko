@@ -110,4 +110,43 @@ describe('stageLayout engine', () => {
     expect(mobilePersonaFocused.boxes.ctrl.opacity).toBe(0);
     expect(mobilePersonaFocused.boxes.worldbooks.opacity).toBe(0);
   });
+
+  it('eliminates dead-zone voids at standard Desktop-transition (1024x768), Tablet (768x1024), and Split-Screen Mobile (577x848) viewports', () => {
+    const trans = computeStageLayout({ width: 1024, height: 768, mobileTab: 'view' });
+    expect(trans.boxes.ctrl.left).toBeCloseTo(trans.boxes.pov.left, 4);
+    expect(trans.boxes.ctrl.width).toBeCloseTo(trans.boxes.pov.width, 4);
+    // At 1024px pov is finishing its tuck behind full-width ctrl (zero gap/void)
+    expect(trans.boxes.pov.top + trans.boxes.pov.height + 8).toBeGreaterThanOrEqual(
+      trans.boxes.ctrl.top
+    );
+    const settledTablet = computeStageLayout({ width: 1020, height: 768, mobileTab: 'view' });
+    expect(settledTablet.boxes.pov.top + settledTablet.boxes.pov.height + 8).toBeCloseTo(
+      settledTablet.boxes.ctrl.top,
+      4
+    );
+
+    const tablet = computeStageLayout({ width: 768, height: 1024, mobileTab: 'view' });
+    expect(tablet.boxes.nav.height).toBeGreaterThan(900);
+    expect(tablet.boxes.ctrl.top + tablet.boxes.ctrl.height).toBe(1014);
+    expect(tablet.horizontalCardsProgress).toBe(0);
+
+    const splitMobile = computeStageLayout({ width: 577, height: 848, mobileTab: 'view' });
+    const order: Array<keyof typeof splitMobile.boxes> = [
+      'pov',
+      'ctrl',
+      'personas',
+      'worldbooks',
+      'cmd',
+      'nav',
+    ];
+    for (const key of order) {
+      expect(splitMobile.boxes[key].left).toBe(10);
+      expect(splitMobile.boxes[key].width).toBe(557);
+    }
+    for (let i = 0; i < order.length - 1; i += 1) {
+      expect(splitMobile.boxes[order[i]!].top).toBeLessThan(
+        splitMobile.boxes[order[i + 1]!].top
+      );
+    }
+  });
 });

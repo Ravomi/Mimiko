@@ -51,6 +51,13 @@ export function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+export function ramp(edge0: number, edge1: number, x: number): number {
+  if (edge0 === edge1) {
+    return x >= edge1 ? 1 : 0;
+  }
+  return clampFloat((x - edge0) / (edge1 - edge0), 0, 1);
+}
+
 export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   const W =
     Number.isFinite(input.width) && input.width > 0
@@ -62,21 +69,27 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
       : 720;
   const mobileTab: MobileTab = input.mobileTab ?? 'view';
 
-  // Two-phase L-trajectory between Desktop and Tablet prevents cmd/ctrl overlap
-  const u = smoothstep(1120, 920, W);
-  const uRise = smoothstep(1120, 1025, W);
-  const uWiden = smoothstep(1025, 920, W);
+  // 3-phase Desktop → Tablet transition (zero bottom-left void, zero cmd/ctrl overlap):
+  // uCmd: cmd glides up inside full-height pov
+  // uWiden: ctrl widens to full centerW_Wide OVER full-height pov
+  // uPovRise: pov bottom tucks neatly behind already-full-width ctrl
+  const u = smoothstep(1155, 1020, W);
+  const uCmd = smoothstep(1215, 1155, W);
+  const uWiden = smoothstep(1155, 1065, W);
+  const uPovRise = smoothstep(1065, 1020, W);
   const quickPromptProgress = 0;
 
-  // Orthogonal 3-band choreography between Tablet (840px) and Mobile (480px):
-  // v1: tuck nav to bottom-left pill; compact left column & trim right column above cmd
-  // v2: expand nav/cmd across bottom; glide left lane to x=10; compact right column to lower-right
-  // v3: all 6 cards occupy strictly disjoint Y-rows; expand horizontally to full width
-  const v1 = smoothstep(840, 720, W);
-  const v2 = smoothstep(720, 600, W);
-  const v3 = smoothstep(600, 480, W);
-  const tabletToMobile = smoothstep(840, 480, W);
-  const touchProgress = smoothstep(720, 560, W);
+  // Tight orthogonal ramp bands between Tablet (764px) and Split-Screen Mobile (578px):
+  // v1: tuck nav to bottom-left 46x46 pill; compact left & right columns above cmd
+  // vNavW: nav is already at navTop_M below all cards, widens safely across bottom
+  // v2: cmd widens; leftLane glides to x=10; personas/worldbooks drop into disjoint lower Y-rows
+  // v3: all 6 cards occupy strictly disjoint Y-rows; expand horizontally to fullW & morph cards horizontal
+  const v1 = ramp(764, 682, W);
+  const vNavW = ramp(682, 606, W);
+  const v2 = ramp(682, 628, W);
+  const v3 = ramp(628, 578, W);
+  const tabletToMobile = smoothstep(764, 578, W);
+  const touchProgress = smoothstep(700, 578, W);
 
   // ── Wide baseline geometry (applies identically when v1 = v2 = v3 = 0) ──
   const pad = 10;
@@ -110,7 +123,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
 
   const povH_Desktop = H - pad * 2;
   const povH_Tablet = Math.max(180, H - pad * 2 - ctrlH_W - gap);
-  const povH_W = lerp(povH_Desktop, povH_Tablet, uRise);
+  const povH_W = lerp(povH_Desktop, povH_Tablet, uPovRise);
 
   const cmdH_W = 40;
   const cmdInset = 12;
@@ -121,7 +134,9 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   );
   const cmdW_Tablet = Math.max(220, centerW_Wide - 24);
   const cmdWideLeft = centerLeft + cmdInset;
-  const cmdWideTop = pad + povH_W - cmdInset - cmdH_W;
+  const cmdWideTop_Desktop = pad + povH_Desktop - cmdInset - cmdH_W;
+  const cmdWideTop_Tablet = pad + povH_Tablet - cmdInset - cmdH_W;
+  const cmdWideTop = lerp(cmdWideTop_Desktop, cmdWideTop_Tablet, uCmd);
   const cmdWideW = lerp(cmdW_Desktop, cmdW_Tablet, uWiden);
 
   // ── Mobile target Y-metrics (reserves topM=36 for slim top status bar) ───
@@ -184,7 +199,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
   const nav: StageBox = {
     left: pad,
     top: lerp(navWideTop, navTop_M, v1),
-    width: lerp(navW, fullW, v2),
+    width: lerp(navW, fullW, vNavW),
     height: lerp(navWideH, navH_M, v1),
     borderRadius: lerp(24, 14, v1),
     opacity: 1,
@@ -264,7 +279,7 @@ export function computeStageLayout(input: StageLayoutInput): StageLayoutResult {
     height: H,
     desktopToTablet: u,
     tabletToMobile,
-    horizontalCardsProgress: v2,
+    horizontalCardsProgress: v3,
     touchProgress,
     quickPromptProgress,
     boxes: {

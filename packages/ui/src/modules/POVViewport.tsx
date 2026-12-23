@@ -25,6 +25,7 @@ export interface POVViewportProps {
   feedMode: VideoFeedMode;
   viewportWidth: number;
   viewportHeight?: number;
+  quickPillsBottom?: number;
   mobileProgress: number;
   sidebarCollapsed?: boolean;
   webcamStatus?: string;
@@ -97,6 +98,7 @@ export function POVViewport({
   feedMode,
   viewportWidth,
   viewportHeight = 720,
+  quickPillsBottom = 60,
   mobileProgress,
   sidebarCollapsed = false,
   webcamStatus,
@@ -125,6 +127,10 @@ export function POVViewport({
   const m = clampFloat(mobileProgress, 0, 1);
   const wideHudOpacity = clampFloat(1 - m * 1.4, 0, 1);
   const mobileHudOpacity = clampFloat((m - 0.3) * 1.45, 0, 1);
+  const showCameraMeta = viewportWidth >= 560;
+  const showTerrainLabel = viewportWidth >= 520;
+  const showLandmarkName = viewportWidth >= 540;
+  const quickPillsOpacity = viewportWidth < 500 ? 0 : wideHudOpacity;
 
   const showTextToast = Boolean(toastText && !toastDice);
   const showDiceMedallion = Boolean(toastDice);
@@ -289,7 +295,9 @@ export function POVViewport({
                   }}
                 >
                   <text className="mmk-landmark-grid">{lm.gridLabel}</text>
-                  <text className="mmk-landmark-label">{lm.shortLabel}</text>
+                  {showLandmarkName ? (
+                    <text className="mmk-landmark-label">{lm.shortLabel}</text>
+                  ) : null}
                 </view>
               </view>
             );
@@ -343,9 +351,11 @@ export function POVViewport({
             <text className="mmk-live-text">
               {`${telemetry.isLive ? 'LIVE' : 'STANDBY'} · ${telemetry.deviceId}`}
             </text>
-            <text className="mmk-live-meta">
-              {`| ${telemetry.cameraLabel} · ${telemetry.resolution}`}
-            </text>
+            {showCameraMeta ? (
+              <text className="mmk-live-meta">
+                {`| ${telemetry.cameraLabel} · ${telemetry.resolution}`}
+              </text>
+            ) : null}
             <image
               className="mmk-sf-icon-batt"
               src={sfIcons.battery}
@@ -361,7 +371,9 @@ export function POVViewport({
               mode="aspectFit"
             />
             <text className="mmk-hud-telemetry-text">
-              {`GRID ${gridCoord} · ${terrainLabel} · ${String(heading).padStart(3, '0')}°`}
+              {showTerrainLabel
+                ? `GRID ${gridCoord} · ${terrainLabel} · ${String(heading).padStart(3, '0')}°`
+                : `GRID ${gridCoord} · ${String(heading).padStart(3, '0')}°`}
             </text>
           </view>
         </view>
@@ -415,8 +427,9 @@ export function POVViewport({
         <view
           className="mmk-pov-quick-pills"
           style={{
-            opacity: Number(wideHudOpacity.toFixed(2)),
-            pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
+            bottom: `${quickPillsBottom}px`,
+            opacity: Number(quickPillsOpacity.toFixed(2)),
+            pointerEvents: quickPillsOpacity < 0.25 ? 'none' : 'auto',
           }}
         >
           {SCENE_QUICK_PROMPTS.map((prompt, idx) => {

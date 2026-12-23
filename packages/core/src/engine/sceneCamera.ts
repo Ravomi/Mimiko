@@ -67,8 +67,8 @@ export const SCENE_LANDMARKS: SceneLandmark[] = [
     shortLabel: '哨塔木阶',
     gridLabel: 'E2',
     pose: { x: 0.29, z: 0.94 },
-    worldLeftPct: 56,
-    worldTopPct: 39,
+    worldLeftPct: 50,
+    worldTopPct: 37,
     note: '通向海岸哨塔的旧木阶，阶边散落着海盐与守夜灯油。',
   },
   {
@@ -77,8 +77,8 @@ export const SCENE_LANDMARKS: SceneLandmark[] = [
     shortLabel: '古铜骰阵',
     gridLabel: 'G5',
     pose: { x: 0.86, z: 0.0 },
-    worldLeftPct: 68,
-    worldTopPct: 55,
+    worldLeftPct: 60,
+    worldTopPct: 56,
     note: '棋盘东侧嵌着古老的黄铜检定符阵，适合投掷洞察或奥秘骰。',
   },
 ];

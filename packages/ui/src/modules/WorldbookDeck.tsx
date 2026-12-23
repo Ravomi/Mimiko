@@ -59,7 +59,7 @@ export function WorldbookDeck({
 
   const rowGap = 6;
   const rowW = Math.max(
-    64,
+    36,
     (innerW - rowGap * Math.max(0, deck.length - 1)) / Math.max(1, deck.length)
   );
   const rowH = clampFloat(stageH - 2, 46, 62);
@@ -161,8 +161,8 @@ export function WorldbookDeck({
                 top: `${top.toFixed(1)}px`,
                 width: `${width.toFixed(1)}px`,
                 height: `${height.toFixed(1)}px`,
-                paddingLeft: isMobileMode ? '8px' : '16px',
-                paddingRight: isMobileMode ? '7px' : '11px',
+                paddingLeft: isMobileMode ? (rowW < 84 ? '6px' : '8px') : '16px',
+                paddingRight: isMobileMode ? (rowW < 84 ? '5px' : '7px') : '11px',
                 paddingTop: isMobileMode ? '7px' : '13px',
                 paddingBottom: isMobileMode ? '6px' : '12px',
                 backgroundColor: bgColor,
@@ -202,12 +202,17 @@ export function WorldbookDeck({
                   </text>
                 ) : null}
                 <text
-                  className={
-                    useLightInk ? 'mmk-book-title-dark' : 'mmk-book-title-light'
-                  }
+                  className={[
+                    useLightInk ? 'mmk-book-title-dark' : 'mmk-book-title-light',
+                    isMobileMode ? 'mmk-book-nowrap' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   style={{
                     fontSize: isMobileMode
-                      ? '10.5px'
+                      ? rowW < 84
+                        ? '9.5px'
+                        : '11px'
                       : rank === 3
                         ? '13.5px'
                         : '11.5px',
@@ -216,9 +221,12 @@ export function WorldbookDeck({
                   {entry.titleZh}
                 </text>
                 <text
-                  className={
-                    useLightInk ? 'mmk-book-en-dark' : 'mmk-book-en-light'
-                  }
+                  className={[
+                    useLightInk ? 'mmk-book-en-dark' : 'mmk-book-en-light',
+                    isMobileMode ? 'mmk-book-nowrap' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   style={{ fontSize: isMobileMode ? '8px' : '9px' }}
                 >
                   {entry.titleEn}

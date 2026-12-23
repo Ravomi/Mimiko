@@ -6,6 +6,7 @@ import {
   INITIAL_CHAT_FEED,
   INITIAL_TELEMETRY,
   SCENE_LANDMARKS,
+  clampFloat,
   computeStageLayout,
   createMockAiOrchestrator,
   createMockDeviceBridge,
@@ -755,7 +756,16 @@ export function MimikoApp({
   );
 
   const isMobileRegime = stage.tabletToMobile > 0.6;
-  const isDesktopCorner = stage.desktopToTablet < 0.85;
+  const isDesktopCorner = stage.boxes.ctrl.left > stage.boxes.pov.left + 4;
+  const mobileStatusOpacity = clampFloat(
+    (stage.tabletToMobile - 0.22) / 0.58,
+    0,
+    1
+  );
+  const quickPillsBottom = Math.max(
+    60,
+    Math.round(stage.boxes.pov.top + stage.boxes.pov.height - stage.boxes.cmd.top + 8)
+  );
   const cmdPlaceholder =
     stage.desktopToTablet < 0.5
       ? '输入指令或语音对话... [按回车发送]'
@@ -771,8 +781,8 @@ export function MimikoApp({
         <view
           className="mmk-mobile-status-strip"
           style={{
-            opacity: Number(stage.tabletToMobile.toFixed(2)),
-            pointerEvents: stage.tabletToMobile > 0.5 ? 'auto' : 'none',
+            opacity: Number(mobileStatusOpacity.toFixed(2)),
+            pointerEvents: mobileStatusOpacity > 0.5 ? 'auto' : 'none',
           }}
           bindtap={() =>
             setActiveSection((prev) => (prev === 'device' ? 'view' : 'device'))
@@ -802,8 +812,9 @@ export function MimikoApp({
           <POVViewport
             telemetry={telemetry}
             feedMode={feedMode}
-            viewportWidth={viewport.width}
-            viewportHeight={viewport.height}
+            viewportWidth={stage.boxes.pov.width}
+            viewportHeight={stage.boxes.pov.height}
+            quickPillsBottom={quickPillsBottom}
             mobileProgress={stage.tabletToMobile}
             sidebarCollapsed={sidebarCollapsed}
             webcamStatus={webcamStatus}
