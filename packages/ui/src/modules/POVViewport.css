@@ -28,7 +28,7 @@
   pointer-events: none;
   z-index: 2;
   background-color: transparent;
-  background-image: linear-gradient(180deg, rgba(16, 14, 11, 0.44) 0%, rgba(16, 14, 11, 0.02) 20%, rgba(16, 14, 11, 0.02) 76%, rgba(16, 14, 11, 0.48) 100%);
+  background-image: linear-gradient(180deg, rgba(20, 25, 33, 0.56) 0%, rgba(20, 25, 33, 0.04) 22%, rgba(20, 25, 33, 0.04) 74%, rgba(20, 25, 33, 0.6) 100%);
 }
 
 /* ── Refined In-Scene Landmark Pins ─────────────────────────────────── */
@@ -66,8 +66,8 @@
   width: 36px;
   height: 36px;
   border-radius: 18px;
-  background-color: rgba(117, 139, 92, 0.28);
-  border: 1px solid rgba(230, 194, 122, 0.56);
+  background-color: rgba(239, 201, 129, 0.16);
+  border: 1px solid rgba(239, 201, 129, 0.55);
   box-sizing: border-box;
 }
 
@@ -78,34 +78,34 @@
   width: 26px;
   height: 26px;
   border-radius: 13px;
-  background-color: rgba(20, 18, 15, 0.56);
-  border: 1.5px solid rgba(230, 194, 122, 0.72);
+  background-color: rgba(20, 25, 33, 0.72);
+  border: 1.5px solid rgba(239, 201, 129, 0.72);
   box-sizing: border-box;
-  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.4);
+  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.45);
 }
 
 .mmk-landmark-dot {
   width: 8px;
   height: 8px;
   border-radius: 4px;
-  background-color: #e6c27a;
+  background-color: #efc981;
 }
 
 .mmk-landmark-beacon-active .mmk-landmark-ring {
-  background-color: rgba(75, 88, 59, 0.85);
-  border-color: #f3dfb0;
+  background-color: rgba(32, 38, 48, 0.92);
+  border-color: #efc981;
 }
 
 .mmk-landmark-beacon-active .mmk-landmark-dot {
-  background-color: #f3dfb0;
+  background-color: #efc981;
 }
 
 .mmk-landmark-pill {
   margin-left: 7px;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: rgba(20, 18, 15, 0.74);
-  border: 1px solid rgba(232, 222, 200, 0.2);
+  background-color: rgba(20, 25, 33, 0.82);
+  border: 1px solid rgba(136, 97, 44, 0.42);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -115,12 +115,13 @@
 }
 
 .mmk-landmark-beacon-active .mmk-landmark-pill {
-  background-color: rgba(68, 82, 52, 0.9);
-  border-color: rgba(230, 194, 122, 0.72);
+  background-color: rgba(32, 38, 48, 0.94);
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-landmark-grid {
-  color: #e6c27a;
+  color: #efc981;
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 10px;
   font-weight: 700;
   margin-right: 5px;
@@ -128,11 +129,11 @@
 }
 
 .mmk-landmark-beacon-active .mmk-landmark-grid {
-  color: #f5e2b8;
+  color: #efc981;
 }
 
 .mmk-landmark-label {
-  color: #f0e6d2;
+  color: #e8dfce;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -196,13 +197,13 @@
   padding-left: 11px;
   padding-right: 13px;
   border-radius: 999px;
-  background-color: rgba(22, 20, 17, 0.78);
-  border: 1px solid rgba(232, 222, 200, 0.16);
+  background-color: rgba(20, 25, 33, 0.84);
+  border: 1px solid rgba(136, 97, 44, 0.42);
   display: flex;
   flex-direction: row;
   align-items: center;
   box-sizing: border-box;
-  box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.32);
+  box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.36);
 }
 
 .mmk-hud-compass-ic {
@@ -227,8 +228,8 @@
   width: 92px;
   height: 92px;
   border-radius: 46px;
-  background-color: rgba(22, 20, 17, 0.74);
-  border: 1px solid rgba(230, 194, 122, 0.28);
+  background-color: rgba(20, 25, 33, 0.8);
+  border: 1px solid rgba(136, 97, 44, 0.46);
   box-shadow: 0px 8px 22px rgba(0, 0, 0, 0.42);
   box-sizing: border-box;
   z-index: 6;
@@ -270,8 +271,8 @@
   width: 34px;
   height: 34px;
   border-radius: 17px;
-  background-color: rgba(75, 88, 59, 0.88);
-  border: 1.5px solid rgba(230, 194, 122, 0.72);
+  background-color: rgba(32, 38, 48, 0.92);
+  border: 1px solid rgba(239, 201, 129, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -285,7 +286,8 @@
 }
 
 .mmk-gimbal-center-text {
-  color: #f5e2b8;
+  color: #efc981;
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -310,12 +312,12 @@
   padding-right: 12px;
   margin-right: 8px;
   border-radius: 999px;
-  background-color: rgba(22, 20, 17, 0.76);
-  border: 1px solid rgba(232, 222, 200, 0.2);
+  background-color: rgba(20, 25, 33, 0.84);
+  border: 1px solid rgba(136, 97, 44, 0.42);
   display: flex;
   flex-direction: row;
   align-items: center;
-  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.32);
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.35);
   box-sizing: border-box;
   cursor: pointer;
   transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease-out, border-color 140ms ease-out;
@@ -323,18 +325,18 @@
 
 .mmk-pov-quick-chip:active {
   transform: scale(0.96);
-  background-color: rgba(75, 88, 59, 0.85);
-  border-color: rgba(230, 194, 122, 0.7);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-pov-quick-chip-arcane {
-  border-color: rgba(182, 154, 235, 0.4);
-  background-color: rgba(34, 26, 48, 0.78);
+  border-color: rgba(182, 154, 235, 0.48);
+  background-color: rgba(31, 27, 46, 0.84);
 }
 
 .mmk-pov-quick-chip-arcane:active {
-  background-color: rgba(74, 56, 108, 0.88);
-  border-color: rgba(182, 154, 235, 0.78);
+  background-color: rgba(54, 43, 82, 0.92);
+  border-color: #b69aeb;
 }
 
 .mmk-pov-quick-ic {
@@ -360,8 +362,8 @@
   width: 28px;
   height: 36px;
   border-radius: 10px;
-  background-color: rgba(22, 20, 17, 0.82);
-  border: 1px solid rgba(239, 201, 129, 0.34);
+  background-color: rgba(20, 25, 33, 0.86);
+  border: 1px solid rgba(136, 97, 44, 0.48);
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.4);
   display: flex;
   align-items: center;
@@ -378,7 +380,7 @@
 }
 
 .mmk-pov-sidebar-handle-collapsed {
-  background-color: rgba(64, 52, 32, 0.88);
+  background-color: rgba(32, 38, 48, 0.94);
   border-color: rgba(239, 201, 129, 0.65);
 }
 

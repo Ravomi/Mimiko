@@ -104,9 +104,9 @@ export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
 }
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
-  olive: '#4e5f3d',
-  brass: '#3c3154',
-  terracotta: '#6b3e30',
+  olive: '#26303e',
+  brass: '#29243b',
+  terracotta: '#342628',
 };
 
 export function getPersonaIcon(personaId: string): string {

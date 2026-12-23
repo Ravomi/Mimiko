@@ -16,13 +16,13 @@
   right: 0px;
   top: 0px;
   bottom: 0px;
-  background-color: rgba(12, 11, 9, 0.64);
+  background-color: rgba(10, 13, 18, 0.64);
 }
 
 .mmk-drawer-sheet {
   position: absolute;
-  background-color: #1e1b17;
-  border: 1px solid rgba(232, 222, 200, 0.14);
+  background-color: #191f29;
+  border: 1px solid rgba(136, 97, 44, 0.34);
   border-radius: 18px;
   box-shadow: 0px 18px 48px rgba(0, 0, 0, 0.6);
   display: flex;
@@ -38,7 +38,7 @@
   height: 60px;
   padding-left: 18px;
   padding-right: 16px;
-  border-bottom: 1px solid rgba(232, 222, 200, 0.08);
+  border-bottom: 1px solid rgba(136, 97, 44, 0.24);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -58,8 +58,8 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background-color: rgba(200, 163, 90, 0.15);
-  border: 1px solid rgba(230, 194, 122, 0.35);
+  background-color: rgba(239, 201, 129, 0.15);
+  border: 1px solid rgba(239, 201, 129, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,7 +73,8 @@
 }
 
 .mmk-st-title {
-  color: #f4ebd8;
+  color: #e8dfce;
+  font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
@@ -83,8 +84,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #151310;
-  border: 1px solid rgba(232, 222, 200, 0.08);
+  background-color: #141921;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   border-radius: 12px;
   padding: 4px;
   box-sizing: border-box;
@@ -124,8 +125,8 @@
 }
 
 .mmk-st-seg-btn-active {
-  background-color: #3a462f;
-  border-color: rgba(230, 194, 122, 0.42);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.42);
 }
 
 .mmk-st-seg-ic {
@@ -136,14 +137,14 @@
 }
 
 .mmk-st-seg-text {
-  color: rgba(232, 222, 200, 0.7);
+  color: #a7afbc;
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .mmk-st-seg-text-active {
-  color: #f5e2b8;
+  color: #efc981;
   font-weight: 600;
 }
 
@@ -152,7 +153,7 @@
   padding-left: 13px;
   padding-right: 11px;
   border-radius: 999px;
-  background-color: #29251f;
+  background-color: #272f3c;
   border: 1px solid rgba(232, 222, 200, 0.16);
   display: flex;
   flex-direction: row;
@@ -165,11 +166,11 @@
 
 .mmk-st-close:active {
   transform: scale(0.96);
-  border-color: rgba(230, 194, 122, 0.6);
+  border-color: rgba(239, 201, 129, 0.6);
 }
 
 .mmk-st-close-text {
-  color: #efe5d1;
+  color: #e8dfce;
   font-size: 12px;
   font-weight: 500;
   margin-right: 6px;
@@ -224,8 +225,8 @@
 }
 
 .mmk-st-pane {
-  background-color: #25211c;
-  border: 1px solid rgba(232, 223, 206, 0.09);
+  background-color: #202630;
+  border: 1px solid rgba(136, 97, 44, 0.28);
   border-top-color: rgba(255, 248, 232, 0.14);
   border-radius: 15px;
   padding: 16px;
@@ -248,13 +249,14 @@
 }
 
 .mmk-st-pane-title {
-  color: #f0e6d2;
+  color: #e8dfce;
+  font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
   font-size: 14px;
   font-weight: 700;
 }
 
 .mmk-st-muted {
-  color: rgba(232, 222, 200, 0.66);
+  color: #a7afbc;
   font-size: 12px;
   line-height: 18px;
 }
@@ -265,8 +267,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #191612;
-  border: 1px solid rgba(232, 222, 200, 0.1);
+  background-color: #141921;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   border-radius: 10px;
   padding: 3px;
   align-self: flex-start;
@@ -292,19 +294,19 @@
 }
 
 .mmk-st-mode-pill-active {
-  background-color: #3d3527;
-  border-color: rgba(230, 194, 122, 0.56);
+  background-color: #303846;
+  border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-mode-text {
-  color: rgba(232, 222, 200, 0.72);
+  color: #a7afbc;
   font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .mmk-st-mode-text-active {
-  color: #f5e2b8;
+  color: #efc981;
   font-weight: 600;
 }
 
@@ -316,8 +318,8 @@
 }
 
 .mmk-st-chip {
-  background-color: #2e2923;
-  border: 1px solid rgba(232, 222, 200, 0.12);
+  background-color: #272f3c;
+  border: 1px solid rgba(136, 97, 44, 0.28);
   border-radius: 999px;
   padding: 5px 11px;
   margin-right: 6px;
@@ -332,17 +334,17 @@
 }
 
 .mmk-st-chip-active {
-  background-color: #465437;
-  border-color: rgba(155, 184, 120, 0.72);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-st-chip-brass {
-  background-color: #3a3224;
-  border-color: rgba(230, 194, 122, 0.5);
+  background-color: #2d3340;
+  border-color: rgba(239, 201, 129, 0.5);
 }
 
 .mmk-st-chip-text {
-  color: #efe5d1;
+  color: #e8dfce;
   font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
@@ -353,8 +355,8 @@
   flex-direction: row;
   align-items: center;
   align-self: flex-start;
-  background-color: #4b583b;
-  border: 1px solid rgba(155, 184, 120, 0.72);
+  background-color: rgba(239, 201, 129, 0.18);
+  border: 1px solid #efc981;
   border-radius: 10px;
   padding: 8px 16px;
   cursor: pointer;
@@ -364,11 +366,11 @@
 
 .mmk-st-primary-btn:active {
   transform: scale(0.96);
-  background-color: #5a6a47;
+  background-color: rgba(239, 201, 129, 0.28);
 }
 
 .mmk-st-primary-btn-text {
-  color: #f6efe0;
+  color: #efc981;
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -378,8 +380,8 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  background-color: #302b24;
-  border: 1px solid rgba(230, 194, 122, 0.38);
+  background-color: #272f3c;
+  border: 1px solid rgba(239, 201, 129, 0.38);
   border-radius: 999px;
   padding: 5px 12px;
   cursor: pointer;
@@ -389,11 +391,11 @@
 
 .mmk-st-secondary-btn:active {
   transform: scale(0.96);
-  border-color: rgba(230, 194, 122, 0.72);
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-st-secondary-text {
-  color: #f5e2b8;
+  color: #efc981;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -408,13 +410,14 @@
 .mmk-st-badge-brass {
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: rgba(200, 163, 90, 0.16);
-  border: 1px solid rgba(230, 194, 122, 0.42);
+  background-color: rgba(239, 201, 129, 0.16);
+  border: 1px solid rgba(239, 201, 129, 0.42);
   box-sizing: border-box;
 }
 
 .mmk-st-badge-text {
-  color: #f3dfb0;
+  color: #efc981;
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -436,8 +439,8 @@
   flex: 1;
   height: 54px;
   border-radius: 12px;
-  background-color: #2f2a23;
-  border: 1px solid rgba(230, 194, 122, 0.28);
+  background-color: #272f3c;
+  border: 1px solid rgba(239, 201, 129, 0.28);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -454,8 +457,8 @@
 
 .mmk-st-die-tile:active {
   transform: scale(0.96);
-  background-color: #3d3527;
-  border-color: rgba(230, 194, 122, 0.72);
+  background-color: #303846;
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-st-die-ic {
@@ -465,7 +468,8 @@
 }
 
 .mmk-st-die-label {
-  color: #f5e2b8;
+  color: #efc981;
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 15px;
   font-weight: 700;
 }
@@ -484,8 +488,8 @@
   flex: 1;
   padding: 9px 11px;
   border-radius: 10px;
-  background-color: #2c2721;
-  border: 1px solid rgba(232, 222, 200, 0.1);
+  background-color: #272f3c;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -502,23 +506,23 @@
 
 .mmk-st-skill-tile:active {
   transform: scale(0.96);
-  border-color: rgba(230, 194, 122, 0.56);
+  border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-skill-name {
-  color: #f0e6d2;
+  color: #e8dfce;
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .mmk-st-skill-ab {
-  color: rgba(232, 222, 200, 0.56);
+  color: #a7afbc;
   font-size: 10px;
   margin-top: 1px;
 }
 
 .mmk-st-skill-mod {
-  color: #e6c27a;
+  color: #efc981;
   font-size: 14px;
   font-weight: 700;
 }
@@ -533,22 +537,22 @@
 .mmk-st-history-pill {
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: rgba(200, 163, 90, 0.12);
-  border: 1px solid rgba(200, 163, 90, 0.28);
+  background-color: rgba(239, 201, 129, 0.12);
+  border: 1px solid rgba(239, 201, 129, 0.28);
   margin-right: 6px;
   margin-bottom: 4px;
 }
 
 .mmk-st-history-text {
-  color: #efe5d1;
+  color: #e8dfce;
   font-size: 10.5px;
   font-weight: 600;
 }
 
 /* Courtyard Battlemap A2-H7 */
 .mmk-st-board {
-  background-color: #201c17;
-  border: 1px solid rgba(200, 163, 90, 0.22);
+  background-color: #171d26;
+  border: 1px solid rgba(239, 201, 129, 0.22);
   border-radius: 12px;
   padding: 8px;
   display: flex;
@@ -570,8 +574,8 @@
   flex: 1;
   height: 38px;
   border-radius: 7px;
-  background-color: #2d2821;
-  border: 1px solid rgba(232, 222, 200, 0.08);
+  background-color: #252c38;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -591,13 +595,13 @@
 }
 
 .mmk-st-cell-landmark {
-  background-color: #362f23;
-  border-color: rgba(230, 194, 122, 0.38);
+  background-color: #2a303c;
+  border-color: rgba(239, 201, 129, 0.38);
 }
 
 .mmk-st-cell-active {
-  background-color: #4b583b;
-  border-color: #e6c27a;
+  background-color: #2e3642;
+  border-color: #efc981;
 }
 
 .mmk-st-cell-coord {
@@ -607,7 +611,7 @@
 }
 
 .mmk-st-cell-tag {
-  color: #e6c27a;
+  color: #efc981;
   font-size: 9px;
   font-weight: 700;
   margin-top: 1px;
@@ -635,8 +639,8 @@
   align-items: center;
   padding: 11px 12px;
   border-radius: 13px;
-  background-color: #2c2721;
-  border: 1px solid rgba(232, 222, 200, 0.09);
+  background-color: #272f3c;
+  border: 1px solid rgba(136, 97, 44, 0.26);
   margin-bottom: 8px;
   cursor: pointer;
   box-sizing: border-box;
@@ -652,8 +656,8 @@
 }
 
 .mmk-st-roster-card-active {
-  background-color: #425035;
-  border-color: rgba(155, 184, 120, 0.72);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.72);
 }
 
 .mmk-st-avatar-md {
@@ -675,7 +679,7 @@
   height: 64px;
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid rgba(230, 194, 122, 0.4);
+  border: 1px solid rgba(239, 201, 129, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -720,13 +724,14 @@
 }
 
 .mmk-st-hero-name {
-  color: #f6efe0;
+  color: #e8dfce;
+  font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
   font-size: 20px;
   font-weight: 700;
 }
 
 .mmk-st-hero-sub {
-  color: rgba(232, 222, 200, 0.68);
+  color: #a7afbc;
   font-size: 12px;
   margin-top: 2px;
 }
@@ -743,8 +748,8 @@
   min-width: 72px;
   padding: 10px 6px;
   border-radius: 12px;
-  background-color: #1f1b16;
-  border: 1px solid rgba(232, 222, 200, 0.09);
+  background-color: #171d26;
+  border: 1px solid rgba(136, 97, 44, 0.26);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -758,8 +763,8 @@
 }
 
 .mmk-st-stat-box-peak {
-  border-color: rgba(230, 194, 122, 0.56);
-  background-color: #2b2419;
+  border-color: rgba(239, 201, 129, 0.56);
+  background-color: #2a303d;
 }
 
 .mmk-st-stat-label {
@@ -769,24 +774,24 @@
 }
 
 .mmk-st-stat-mod {
-  color: #f5e2b8;
+  color: #efc981;
   font-size: 20px;
   font-weight: 700;
   margin-top: 3px;
 }
 
 .mmk-st-stat-score {
-  color: rgba(232, 222, 200, 0.72);
+  color: #a7afbc;
   font-size: 11px;
   margin-top: 2px;
 }
 
 .mmk-st-quote {
-  color: #e8dec8;
+  color: #e8dfce;
   font-size: 12.5px;
-  line-height: 19px;
-  background-color: #1a1713;
-  border: 1px solid rgba(232, 222, 200, 0.08);
+  line-height: 20px;
+  background-color: #171d26;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   border-radius: 10px;
   padding: 10px 12px;
   margin-top: 6px;
@@ -804,11 +809,11 @@
   flex: 1;
   height: 36px;
   border-radius: 9px;
-  background-color: #171512;
-  border: 1px solid rgba(232, 222, 200, 0.14);
+  background-color: #141921;
+  border: 1px solid rgba(136, 97, 44, 0.34);
   padding-left: 11px;
   padding-right: 11px;
-  color: #f0e6d2;
+  color: #e8dfce;
   font-size: 12px;
   margin-right: 8px;
   box-sizing: border-box;
@@ -823,12 +828,12 @@
 .mmk-st-chat-item {
   padding: 7px 10px;
   border-radius: 9px;
-  background-color: #1d1a16;
+  background-color: #181e28;
   margin-bottom: 6px;
 }
 
 .mmk-st-chat-role {
-  color: #e6c27a;
+  color: #efc981;
   font-size: 10px;
   font-weight: 700;
 }
@@ -836,7 +841,7 @@
 .mmk-st-chat-text {
   color: rgba(240, 230, 210, 0.88);
   font-size: 11.5px;
-  line-height: 17px;
+  line-height: 18.5px;
   margin-top: 2px;
 }
 
@@ -849,8 +854,8 @@
   align-items: center;
   padding: 11px 12px 11px 14px;
   border-radius: 12px;
-  background-color: #2c2721;
-  border: 1px solid rgba(232, 222, 200, 0.09);
+  background-color: #272f3c;
+  border: 1px solid rgba(136, 97, 44, 0.26);
   margin-bottom: 8px;
   cursor: pointer;
   overflow: hidden;
@@ -867,8 +872,8 @@
 }
 
 .mmk-st-spine-item-active {
-  background-color: #363128;
-  border-color: rgba(230, 194, 122, 0.56);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-spine-dot {
@@ -880,7 +885,7 @@
 }
 
 .mmk-st-folio {
-  background-color: #28231d;
+  background-color: #202630;
   border: 1px solid rgba(239, 201, 129, 0.24);
   border-top-color: rgba(255, 248, 232, 0.16);
   border-radius: 16px;
@@ -891,30 +896,32 @@
 }
 
 .mmk-st-folio-title {
-  color: #f6efe0;
+  color: #e8dfce;
+  font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
   font-size: 22px;
   font-weight: 700;
   margin-top: 6px;
 }
 
 .mmk-st-folio-en {
-  color: rgba(230, 194, 122, 0.8);
+  color: rgba(239, 201, 129, 0.8);
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 13px;
   margin-top: 2px;
   margin-bottom: 14px;
 }
 
 .mmk-st-folio-body {
-  color: rgba(240, 230, 210, 0.88);
+  color: #e8dfce;
   font-size: 13.5px;
-  line-height: 21px;
+  line-height: 22px;
   max-width: 580px;
   margin-bottom: 16px;
 }
 
 .mmk-st-hook-box {
-  background-color: #1f1b16;
-  border: 1px solid rgba(230, 194, 122, 0.34);
+  background-color: #171d26;
+  border: 1px solid rgba(239, 201, 129, 0.34);
   border-radius: 12px;
   padding: 13px 15px;
   margin-bottom: 16px;
@@ -923,14 +930,14 @@
 }
 
 .mmk-st-hook-label {
-  color: #e6c27a;
+  color: #efc981;
   font-size: 11px;
   font-weight: 700;
   margin-bottom: 5px;
 }
 
 .mmk-st-hook-text {
-  color: #f4ebd8;
+  color: #e8dfce;
   font-size: 13px;
   line-height: 20px;
 }
@@ -950,8 +957,8 @@
   width: 118px;
   height: 118px;
   border-radius: 59px;
-  border: 2.5px solid #e09f3e;
-  background-color: #1a1713;
+  border: 2.5px solid #efc981;
+  background-color: #171d26;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -973,7 +980,7 @@
   width: 32px;
   height: 32px;
   border-radius: 16px;
-  background-color: #25211c;
+  background-color: #202630;
   border: 1.5px solid rgba(232, 222, 200, 0.22);
   display: flex;
   align-items: center;
@@ -1000,8 +1007,8 @@
   align-items: center;
   padding: 9px 12px;
   border-radius: 11px;
-  background-color: #2c2721;
-  border: 1px solid rgba(232, 222, 200, 0.1);
+  background-color: #272f3c;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   margin-bottom: 7px;
   cursor: pointer;
   box-sizing: border-box;
@@ -1017,8 +1024,8 @@
 }
 
 .mmk-st-led-row-active {
-  background-color: #353027;
-  border-color: rgba(230, 194, 122, 0.56);
+  background-color: #2b323e;
+  border-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-st-sensor-row {
@@ -1035,8 +1042,8 @@
   flex: 1;
   padding: 12px 13px;
   border-radius: 12px;
-  background-color: #1f1b16;
-  border: 1px solid rgba(232, 222, 200, 0.09);
+  background-color: #171d26;
+  border: 1px solid rgba(136, 97, 44, 0.26);
   margin-right: 9px;
   display: flex;
   flex-direction: column;
@@ -1048,14 +1055,14 @@
 }
 
 .mmk-st-sensor-val {
-  color: #f6efe0;
+  color: #e8dfce;
   font-size: 18px;
   font-weight: 700;
   margin-top: 4px;
 }
 
 .mmk-st-sensor-sub {
-  color: rgba(232, 222, 200, 0.58);
+  color: #a7afbc;
   font-size: 10.5px;
   margin-top: 2px;
 }
@@ -1064,7 +1071,7 @@
   width: 100%;
   height: 4px;
   border-radius: 2px;
-  background-color: rgba(232, 222, 200, 0.14);
+  background-color: rgba(136, 97, 44, 0.34);
   margin-top: 6px;
   overflow: hidden;
 }
@@ -1075,8 +1082,8 @@
 }
 
 .mmk-st-terminal {
-  background-color: #14120f;
-  border: 1px solid rgba(232, 222, 200, 0.08);
+  background-color: #141921;
+  border: 1px solid rgba(136, 97, 44, 0.24);
   border-radius: 11px;
   padding: 10px 12px;
   display: flex;
@@ -1090,7 +1097,7 @@
 }
 
 .mmk-st-credit-line {
-  color: rgba(232, 223, 206, 0.72);
+  color: #a7afbc;
   font-size: 11px;
   line-height: 17px;
   margin-bottom: 4px;

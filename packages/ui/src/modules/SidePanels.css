@@ -30,7 +30,7 @@
 }
 
 .mmk-persona-sub-line {
-  color: rgba(232, 222, 200, 0.68);
+  color: #a7afbc;
   font-size: 11px;
   margin-top: 2px;
   white-space: nowrap;
@@ -57,7 +57,7 @@
 }
 
 .mmk-wb-caption-region {
-  color: rgba(232, 222, 200, 0.72);
+  color: #a7afbc;
   font-size: 11.5px;
   font-weight: 500;
   flex: 1;
@@ -69,7 +69,8 @@
 }
 
 .mmk-wb-caption-meta {
-  color: #e6c27a;
+  color: #efc981;
+  font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -80,7 +81,7 @@
 .mmk-ctrl-speed-val {
   width: 34px;
   text-align: right;
-  color: #e6c27a;
+  color: #efc981;
   font-size: 11.5px;
   font-weight: 600;
   margin-left: 8px;
@@ -88,16 +89,16 @@
 }
 
 .mmk-ctrl-wide-btn-text {
-  color: #f0e6d2;
+  color: #e8dfce;
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .mmk-ctrl-btn-dice {
-  background-color: #352e22;
-  border-color: rgba(239, 201, 129, 0.36);
-  border-top-color: rgba(239, 201, 129, 0.52);
+  background-color: #2b2928;
+  border-color: rgba(239, 201, 129, 0.42);
+  border-top-color: rgba(239, 201, 129, 0.56);
 }
 
 .mmk-sf-icon-keycap {

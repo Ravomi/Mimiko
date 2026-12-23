@@ -148,10 +148,10 @@ const AUDITION_PROMPTS = [
 const BOOK_FILTERS = ['全部', '地理', '城市', '地下城', '核心设定'];
 
 const SPINE_COLORS: Record<WorldbookEntry['coverTone'], string> = {
-  parchment: '#e5d8bf',
-  moss: '#6c8555',
-  slate: '#688299',
-  clay: '#b05a46',
+  parchment: '#e8dfce',
+  moss: '#efc981',
+  slate: '#b69aeb',
+  clay: '#c76555',
 };
 
 const LED_THEMES: Array<{
@@ -201,9 +201,9 @@ const LANDMARK_BADGE: Record<string, string> = {
 };
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
-  olive: '#4e5f3d',
-  brass: '#3c3154',
-  terracotta: '#6b3e30',
+  olive: '#26303e',
+  brass: '#29243b',
+  terracotta: '#342628',
 };
 
 function fmtSigned(n: number): string {

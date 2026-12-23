@@ -16,10 +16,10 @@ export interface WorldbookDeckProps {
 }
 
 const RANK_WIDE_BG: Record<number, string> = {
-  0: '#353a31',
-  1: '#3f4938',
-  2: '#594b3e',
-  3: '#e5d8bf',
+  0: '#19202b',
+  1: '#222a37',
+  2: '#2b3444',
+  3: '#e8dfce',
 };
 
 export function WorldbookDeck({
@@ -141,16 +141,16 @@ export function WorldbookDeck({
           const useLightInk = !isMobileMode && rank === 3;
           const bgColor = isMobileMode
             ? isActive
-              ? '#312f28'
-              : '#27241f'
-            : RANK_WIDE_BG[rank] || '#3d4537';
+              ? '#283140'
+              : '#1d232e'
+            : RANK_WIDE_BG[rank] || '#222a37';
           const borderColor = isMobileMode
             ? isActive
-              ? 'rgba(117, 139, 92, 0.72)'
-              : 'rgba(232, 222, 200, 0.1)'
+              ? 'rgba(239, 201, 129, 0.55)'
+              : 'rgba(136, 97, 44, 0.28)'
             : useLightInk
-              ? 'rgba(42, 36, 29, 0.18)'
-              : 'rgba(232, 222, 200, 0.18)';
+              ? 'rgba(136, 97, 44, 0.42)'
+              : 'rgba(136, 97, 44, 0.34)';
 
           return (
             <view
