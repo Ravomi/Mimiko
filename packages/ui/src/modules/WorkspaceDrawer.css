@@ -876,12 +876,28 @@
   border-color: rgba(239, 201, 129, 0.56);
 }
 
-.mmk-st-spine-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 5px;
-  margin-right: 10px;
+.mmk-st-book-medallion {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background-color: #171d26;
+  border: 1px solid rgba(239, 201, 129, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 11px;
   flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.mmk-st-ic-20 {
+  width: 20px;
+  height: 20px;
+}
+
+.mmk-st-ic-24 {
+  width: 24px;
+  height: 24px;
 }
 
 .mmk-st-folio {
@@ -895,12 +911,33 @@
   box-sizing: border-box;
 }
 
+.mmk-st-folio-hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 6px;
+  margin-bottom: 12px;
+}
+
+.mmk-st-folio-crest {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: #171d26;
+  border: 1px solid rgba(239, 201, 129, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 13px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
 .mmk-st-folio-title {
   color: #e8dfce;
   font-family: 'Noto Serif SC', 'FZXiaoBiaoSong-B05S', 'Songti SC', Georgia, serif;
   font-size: 22px;
   font-weight: 700;
-  margin-top: 6px;
 }
 
 .mmk-st-folio-en {
@@ -908,7 +945,6 @@
   font-family: 'Cinzel', 'Noto Serif SC', Georgia, serif;
   font-size: 13px;
   margin-top: 2px;
-  margin-bottom: 14px;
 }
 
 .mmk-st-folio-body {
@@ -929,11 +965,37 @@
   flex-direction: column;
 }
 
+.mmk-st-hook-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.mmk-st-hook-ic {
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
 .mmk-st-hook-label {
   color: #efc981;
   font-size: 11px;
   font-weight: 700;
-  margin-bottom: 5px;
+}
+
+.mmk-st-chip-row-ic {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.mmk-st-chip-ic {
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  flex-shrink: 0;
 }
 
 .mmk-st-hook-text {
@@ -1052,6 +1114,19 @@
 
 .mmk-st-sensor-tile:last-child {
   margin-right: 0px;
+}
+
+.mmk-st-sensor-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.mmk-st-sensor-ic {
+  width: 15px;
+  height: 15px;
+  margin-right: 6px;
+  flex-shrink: 0;
 }
 
 .mmk-st-sensor-val {

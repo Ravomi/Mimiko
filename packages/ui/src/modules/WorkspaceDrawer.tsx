@@ -741,19 +741,11 @@ export function WorkspaceDrawer({
                             }
                             style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
                           >
-                            {persona.id === 'bard' ? (
-                              <image
-                                className="mmk-st-avatar-fill"
-                                src={avatarBard}
-                                mode="aspectFill"
-                              />
-                            ) : (
-                              <image
-                                className="mmk-st-ic-30"
-                                src={getPersonaIcon(persona.id)}
-                                mode="aspectFit"
-                              />
-                            )}
+                            <image
+                              className="mmk-st-ic-30"
+                              src={getPersonaIcon(persona.id)}
+                              mode="aspectFit"
+                            />
                           </view>
                           <view className="mmk-persona-info">
                             <text
@@ -791,19 +783,11 @@ export function WorkspaceDrawer({
                             backgroundColor: AVATAR_TONE[activePersona.accent],
                           }}
                         >
-                          {activePersona.id === 'bard' ? (
-                            <image
-                              className="mmk-st-avatar-fill"
-                              src={avatarBard}
-                              mode="aspectFill"
-                            />
-                          ) : (
-                            <image
-                              className="mmk-st-ic-38"
-                              src={getPersonaIcon(activePersona.id)}
-                              mode="aspectFit"
-                            />
-                          )}
+                          <image
+                            className="mmk-st-ic-38"
+                            src={getPersonaIcon(activePersona.id)}
+                            mode="aspectFit"
+                          />
                         </view>
                         <view style={{ flex: 1, minWidth: 0 }}>
                           <text className="mmk-st-hero-name">
@@ -990,11 +974,21 @@ export function WorkspaceDrawer({
                           bindtap={() => onSelectWorldbook(book.id)}
                         >
                           <view
-                            className="mmk-st-spine-dot"
+                            className="mmk-st-book-medallion"
                             style={{
-                              backgroundColor: SPINE_COLORS[book.coverTone],
+                              borderColor: SPINE_COLORS[book.coverTone],
                             }}
-                          />
+                          >
+                            <image
+                              className="mmk-st-ic-20"
+                              src={
+                                book.coverTone === 'slate'
+                                  ? sfIcons.sparkleArcane
+                                  : sfIcons.codexLight
+                              }
+                              mode="aspectFit"
+                            />
+                          </view>
                           <view className="mmk-persona-info">
                             <text
                               className="mmk-persona-zh"
@@ -1083,18 +1077,40 @@ export function WorkspaceDrawer({
                       </view>
                     </view>
 
-                    <text className="mmk-st-folio-title">
-                      {activeWorldbook.titleZh}
-                    </text>
-                    <text className="mmk-st-folio-en">
-                      {activeWorldbook.titleEn}
-                    </text>
+                    <view className="mmk-st-folio-hero">
+                      <view className="mmk-st-folio-crest">
+                        <image
+                          className="mmk-st-ic-24"
+                          src={
+                            activeWorldbook.coverTone === 'slate'
+                              ? sfIcons.sparkleArcane
+                              : sfIcons.codexLight
+                          }
+                          mode="aspectFit"
+                        />
+                      </view>
+                      <view style={{ flex: 1, minWidth: 0 }}>
+                        <text className="mmk-st-folio-title">
+                          {activeWorldbook.titleZh}
+                        </text>
+                        <text className="mmk-st-folio-en">
+                          {activeWorldbook.titleEn}
+                        </text>
+                      </view>
+                    </view>
                     <text className="mmk-st-folio-body">
                       {activeWorldbook.summary}
                     </text>
 
                     <view className="mmk-st-hook-box">
-                      <text className="mmk-st-hook-label">当前探索钩子</text>
+                      <view className="mmk-st-hook-head">
+                        <image
+                          className="mmk-st-hook-ic"
+                          src={sfIcons.sparkleBrass}
+                          mode="aspectFit"
+                        />
+                        <text className="mmk-st-hook-label">当前探索钩子</text>
+                      </view>
                       <text className="mmk-st-hook-text">
                         {activeWorldbook.activeHook || activeWorldbook.summary}
                       </text>
@@ -1106,7 +1122,15 @@ export function WorkspaceDrawer({
                         style={{ marginBottom: '12px' }}
                       >
                         {activeWorldbook.keyLocations.map((loc) => (
-                          <view key={loc} className="mmk-st-chip">
+                          <view
+                            key={loc}
+                            className="mmk-st-chip mmk-st-chip-row-ic"
+                          >
+                            <image
+                              className="mmk-st-chip-ic"
+                              src={sfIcons.compass}
+                              mode="aspectFit"
+                            />
                             <text className="mmk-st-chip-text">{loc}</text>
                           </view>
                         ))}
@@ -1266,7 +1290,14 @@ export function WorkspaceDrawer({
 
                     <view className="mmk-st-sensor-row">
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">电池电量</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.battery}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">电池电量</text>
+                        </view>
                         <text className="mmk-st-sensor-val">
                           {`${telemetry.batteryPercent}%`}
                         </text>
@@ -1278,12 +1309,26 @@ export function WorkspaceDrawer({
                         </view>
                       </view>
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">双模链路</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.waveform}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">双模链路</text>
+                        </view>
                         <text className="mmk-st-sensor-val">-42dBm</text>
                         <text className="mmk-st-sensor-sub">延迟 14ms · 稳定</text>
                       </view>
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">轮毂电机</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.tinkerer}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">轮毂电机</text>
+                        </view>
                         <text className="mmk-st-sensor-val">24°C</text>
                         <text className="mmk-st-sensor-sub">
                           {`限幅 ${telemetry.speed}%`}
@@ -1293,19 +1338,40 @@ export function WorkspaceDrawer({
 
                     <view className="mmk-st-sensor-row">
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">胸前云台</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.pitch}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">胸前云台</text>
+                        </view>
                         <text className="mmk-st-sensor-val">
                           {`${fmtSigned(telemetry.pitchAngle)}° / ${fmtSigned(telemetry.yawAngle)}°`}
                         </text>
                         <text className="mmk-st-sensor-sub">俯仰 / 航向</text>
                       </view>
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">光学定位</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.compass}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">光学定位</text>
+                        </view>
                         <text className="mmk-st-sensor-val">{gridCoord}</text>
                         <text className="mmk-st-sensor-sub">棋盘格坐标</text>
                       </view>
                       <view className="mmk-st-sensor-tile">
-                        <text className="mmk-st-stat-label">视频管线</text>
+                        <view className="mmk-st-sensor-head">
+                          <image
+                            className="mmk-st-sensor-ic"
+                            src={sfIcons.navPovActive}
+                            mode="aspectFit"
+                          />
+                          <text className="mmk-st-stat-label">视频管线</text>
+                        </view>
                         <text className="mmk-st-sensor-val">1080p@30</text>
                         <text className="mmk-st-sensor-sub">
                           {feedMode === 'artwork'

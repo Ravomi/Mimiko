@@ -1,6 +1,5 @@
 import { clampFloat, lerp } from '@mimiko/core';
 import type { Persona } from '@mimiko/core';
-import avatarBard from '../assets/avatar-bard.jpg';
 import { sfIcons } from '../icons/sfIcons';
 import './SidePanels.css';
 
@@ -245,24 +244,16 @@ export function PersonaPanel({
                 bindtap={() => onSelectPersona(persona.id)}
               >
                 {showMobAvatar ? (
-                  persona.id === 'bard' ? (
+                  <view
+                    className="mmk-persona-mini-avatar mmk-persona-mini-monogram"
+                    style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
+                  >
                     <image
-                      className="mmk-persona-mini-avatar"
-                      src={avatarBard}
-                      mode="aspectFill"
+                      className="mmk-sf-icon-xs"
+                      src={getPersonaIcon(persona.id)}
+                      mode="aspectFit"
                     />
-                  ) : (
-                    <view
-                      className="mmk-persona-mini-avatar mmk-persona-mini-monogram"
-                      style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
-                    >
-                      <image
-                        className="mmk-sf-icon-xs"
-                        src={getPersonaIcon(persona.id)}
-                        mode="aspectFit"
-                      />
-                    </view>
-                  )
+                  </view>
                 ) : null}
 
                 {showWideMedallion ? (
@@ -278,19 +269,11 @@ export function PersonaPanel({
                       height: cardW >= 220 ? '42px' : '34px',
                     }}
                   >
-                    {persona.id === 'bard' ? (
-                      <image
-                        className="mmk-persona-medallion-img"
-                        src={avatarBard}
-                        mode="aspectFill"
-                      />
-                    ) : (
-                      <image
-                        className="mmk-persona-medallion-icon"
-                        src={getPersonaIcon(persona.id)}
-                        mode="aspectFit"
-                      />
-                    )}
+                    <image
+                      className="mmk-persona-medallion-icon"
+                      src={getPersonaIcon(persona.id)}
+                      mode="aspectFit"
+                    />
                   </view>
                 ) : null}
 

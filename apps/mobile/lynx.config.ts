@@ -15,6 +15,9 @@ export default defineConfig({
   },
   output: {
     filename: '[name].[platform].bundle',
+    dataUriLimit: {
+      image: 25600,
+    },
   },
   plugins: [
     pluginLynxConfig({

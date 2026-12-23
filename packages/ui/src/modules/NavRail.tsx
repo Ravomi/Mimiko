@@ -1,13 +1,14 @@
 import { clampFloat, smoothstep } from '@mimiko/core';
 import type { MobileTab, WorkspaceSection } from '@mimiko/core';
-import avatarBard from '../assets/avatar-bard.jpg';
 import { sfIcons } from '../icons/sfIcons';
+import { getPersonaIcon } from './PersonaPanel';
 
 export interface NavRailProps {
   width: number;
   height: number;
   mobileProgress: number;
   activeSection: WorkspaceSection;
+  activePersonaId?: string;
   onSelectSection: (section: WorkspaceSection) => void;
   onBrandTap: () => void;
   onCyclePersona: () => void;
@@ -72,6 +73,7 @@ export function NavRail({
   width,
   height,
   activeSection,
+  activePersonaId = 'bard',
   onSelectSection,
   onBrandTap,
   onCyclePersona,
@@ -168,9 +170,9 @@ export function NavRail({
             bindtap={onCyclePersona}
           >
             <image
-              className="mmk-rail-avatar"
-              src={avatarBard}
-              mode="aspectFill"
+              className="mmk-sf-icon-lg"
+              src={getPersonaIcon(activePersonaId)}
+              mode="aspectFit"
             />
           </view>
         </view>

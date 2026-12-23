@@ -837,6 +837,7 @@ export function MimikoApp({
             height={stage.boxes.nav.height}
             mobileProgress={stage.tabletToMobile}
             activeSection={activeSection}
+            activePersonaId={activePersonaId}
             onSelectSection={setActiveSection}
             onBrandTap={handleBrandTap}
             onCyclePersona={handleCyclePersona}
