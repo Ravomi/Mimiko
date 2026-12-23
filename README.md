@@ -78,3 +78,8 @@ pnpm build         # 全量构建 Web + Desktop + Mobile 产物
 - 路线图与里程碑：[docs/ROADMAP.md](./docs/ROADMAP.md)
 - 视觉与响应式规范：[docs/DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md)
 - 工程与 AI 协作约定：[AGENTS.md](./AGENTS.md)
+
+## 图标与素材致谢 (Credits)
+
+- **Phosphor Icons**（Helena Zhang & Tobias Fried，MIT License）— 日常导航与常规 UI 图标（Regular / Gold Duotone）。
+- **Game-icons.net**（Lorc、Delapouite、Skoll 及社区贡献者，[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）— D4–D20 多面骰、职业徽记与世界书封印图标（已按 Mimiko 古金币 / 奥术紫配色与尺寸统一调整）。

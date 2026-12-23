@@ -18,12 +18,19 @@
 | `--color-brand-red` | `#DC523F` | 品牌吉祥物主红（与 SVG 图标一致） |
 | `--color-parchment` | `#E8DEC8` | 古卷米（主标题、正文与世界书封面） |
 | `--color-parchment-muted` | `rgba(232, 222, 200, 0.62)` | 英文副标与辅助信息 |
-| `--color-brass` | `#C8A35A` | 黄铜金（滑块轨道、契合度圆环、品牌星标） |
+| `--color-brass` | `#C8A35A` | 黄铜金（滑块轨道、辅助描边、品牌星标） |
+| `--color-gold` | `#EFC981` | 古金币（激活态 Phosphor Duotone 导航、契合度圆环、多面骰徽章） |
+| `--color-arcane` | `#B69AEB` | 奥术紫（法师徽记、奥术侦测与魔法线索强调） |
+| `--color-dragon-red` | `#C76555` | 龙血红（大失败/聆听警示态） |
 
-## 3. 品牌图标资产
-- **透明底标准版**：`assets/brand/mimiko-icon.svg`（导出为 `packages/ui/src/assets/mimiko-icon.png`，用于左导轨徽标与 UI 内嵌标识）
+## 3. 品牌与图标体系（80% Phosphor + 20% Game-icons.net）
+- **透明底标准版**：`assets/brand/mimiko-icon.svg`（导出为 `packages/ui/src/assets/mimiko-icon.png` 与 `packages/ui/src/assets/icons/mimiko-brand.png`，多切面 D20 微缩模型吉祥物）
 - **微哑光应用图标版**：`assets/brand/mimiko-app-icon.svg`（导出为 `.icns` / `.ico` / `512px PNG`，用于桌面/移动端打包）
-- **色板**：陶土红 `#DC523F`、琥珀橙 `#F18D49`、古卷暖黄 `#FDE096`
+- **品牌色板**：陶土红 `#DC523F`、琥珀橙 `#F18D49`、古卷暖黄 `#FDE096`、古金币 `#EFC981`
+- **应用内图标分工（通过 Iconify 资源统一生成，避免跨端字体缺失）**：
+  - **Phosphor Icons（约 80%，MIT License）**：承担日常导航（未选 Regular / 选中古金币 Duotone）、方向键、语音、罗盘、电量与常规操作图标（`128px` 导出，按 `14–24px` 渲染）。
+  - **Game-icons.net（约 20%，CC BY 3.0）**：承担 D4–D20 多面骰、职业徽记（吟游诗人 / 法师 / 工匠 / 圣武士）与典籍封印（`160px` 导出，按 `20–38px` 渲染）。
+  - **署名说明**：在应用「硬件诊断 → 开源与图标素材致谢」模块中统一记录 Phosphor Icons（MIT）与 Game-icons.net（Lorc、Delapouite、Skoll 等，CC BY 3.0）的来源、协议与配色修改说明。
 
 ## 4. 连续共享卡片响应式舞台规范 (`computeStageLayout`)
 全应用使用**单一持久化 6 卡片组件树**（`nav`, `pov`, `ctrl`, `personas`, `worldbooks`, `cmd`），在任意窗口尺寸缩放时通过 `smoothstep` 连续插值移动同一批节点，**绝不卸载/重建组件树**：

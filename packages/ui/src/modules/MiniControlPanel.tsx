@@ -119,30 +119,40 @@ export function MiniControlPanel({
             <view
               className={
                 activeAction === 'forward'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn mmk-ctrl-btn-first'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-row-ic'
               }
               bindtap={() => onAction('forward')}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.up}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">前进</text>
             </view>
             <view
               className={
                 activeAction === 'pitch'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-row-ic'
               }
               bindtap={() => onAction('pitch')}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.pitch}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">俯仰</text>
             </view>
             <view
-              className="mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic"
+              className="mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic mmk-ctrl-btn-dice"
               bindtap={onRollD20}
             >
               <image
-                className="mmk-sf-icon-btn"
-                src={sfIcons.dice}
+                className="mmk-sf-icon-dice-key"
+                src={sfIcons.dieD20}
                 mode="aspectFit"
               />
               <text className="mmk-ctrl-wide-btn-text">D20 骰子</text>
@@ -153,21 +163,31 @@ export function MiniControlPanel({
             <view
               className={
                 activeAction === 'backward'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn mmk-ctrl-btn-first'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-first mmk-ctrl-btn-row-ic'
               }
               bindtap={() => onAction('backward')}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.down}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">后退</text>
             </view>
             <view
               className={
                 activeAction === 'yaw'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-row-ic'
               }
               bindtap={() => onAction('yaw')}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.yaw}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">航向</text>
             </view>
             <view
@@ -179,7 +199,7 @@ export function MiniControlPanel({
               bindtap={onToggleVoice}
             >
               <image
-                className="mmk-sf-icon-btn"
+                className="mmk-sf-icon-keycap"
                 src={isListening ? sfIcons.waveform : sfIcons.mic}
                 mode="aspectFit"
               />
@@ -201,33 +221,54 @@ export function MiniControlPanel({
                 className="mmk-turn-half mmk-turn-half-left"
                 bindtap={() => onAction('turn_left')}
               >
+                <image
+                  className="mmk-sf-icon-turn"
+                  src={sfIcons.left}
+                  mode="aspectFit"
+                />
                 <text className="mmk-ctrl-wide-btn-text">左/</text>
               </view>
+              <view className="mmk-turn-divider" />
               <view
                 className="mmk-turn-half mmk-turn-half-right"
                 bindtap={() => onAction('turn_right')}
               >
                 <text className="mmk-ctrl-wide-btn-text">右转</text>
+                <image
+                  className="mmk-sf-icon-turn"
+                  src={sfIcons.right}
+                  mode="aspectFit"
+                />
               </view>
             </view>
             <view
               className={
                 activeAction === 'hop'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-row-ic'
               }
               bindtap={() => onAction('hop')}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.hop}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">轻蹦跳跃</text>
             </view>
             <view
               className={
                 activeAction === 'interact'
-                  ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-active'
-                  : 'mmk-ctrl-btn mmk-ctrl-btn-last'
+                  ? 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic mmk-ctrl-btn-active'
+                  : 'mmk-ctrl-btn mmk-ctrl-btn-last mmk-ctrl-btn-row-ic'
               }
               bindtap={onInteract}
             >
+              <image
+                className="mmk-sf-icon-keycap"
+                src={sfIcons.interact}
+                mode="aspectFit"
+              />
               <text className="mmk-ctrl-wide-btn-text">互动反馈</text>
             </view>
           </view>
@@ -294,7 +335,13 @@ export function MiniControlPanel({
                     : 'mmk-dpad-center'
                 }
                 bindtap={() => onAction('hop')}
-              />
+              >
+                <image
+                  className="mmk-sf-icon-dpad-hop"
+                  src={sfIcons.hop}
+                  mode="aspectFit"
+                />
+              </view>
               <view
                 data-testid="dpad-right"
                 className={
@@ -351,12 +398,12 @@ export function MiniControlPanel({
 
           <view className="mmk-touch-actions">
             <view
-              className="mmk-touch-action-btn mmk-ctrl-btn-row-ic"
+              className="mmk-touch-action-btn mmk-ctrl-btn-row-ic mmk-ctrl-btn-dice"
               bindtap={onRollD20}
             >
               <image
                 className="mmk-sf-icon-btn"
-                src={sfIcons.dice}
+                src={sfIcons.dieD20}
                 mode="aspectFit"
               />
               <text className="mmk-ctrl-btn-text">D20 骰子</text>

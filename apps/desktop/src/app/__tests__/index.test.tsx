@@ -271,5 +271,20 @@ describe('Mimiko Desktop App — Full Interactivity & Functional Screens', () =>
     fireEvent.tap(getByTestId('studio-tab-device'));
     fireEvent.tap(getByTestId('led-arcane'));
     expect((await findAllByText(/奥术幽蓝/)).length).toBeGreaterThanOrEqual(1);
+    expect((await findAllByText(/Game-icons\.net/)).length).toBeGreaterThanOrEqual(1);
+    expect((await findAllByText(/Phosphor Icons/)).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('opens grimoire from worldbook button and toggles sidebar handle', async () => {
+    const { getByTestId, findByText } = render(
+      <MimikoApp
+        hostPlatform="desktop"
+        initialViewport={{ width: 1280, height: 720 }}
+      />
+    );
+
+    fireEvent.tap(getByTestId('pov-rotary-dial'));
+    fireEvent.tap(getByTestId('worldbook-open-grimoire'));
+    expect(await findByText('战役世界书典籍库')).toBeInTheDocument();
   });
 });

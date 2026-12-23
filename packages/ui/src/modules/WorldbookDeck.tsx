@@ -50,12 +50,12 @@ export function WorldbookDeck({
   const captionH = showCaption ? 28 : 0;
   const stageH = Math.max(46, panelHeight - padY * 2 - headerH - captionH - 4);
 
-  // Generous sculpted 3-card grimoire pocket fan on Wide
-  const fanW = clampFloat(Math.round(innerW * 0.52), 106, 128);
-  const fanH = clampFloat(Math.round(stageH * 0.94), 126, 178);
+  // Symmetrical sculpted 3-card grimoire fan centered inside stageH
+  const fanW = clampFloat(Math.round(innerW * 0.5), 104, 124);
+  const fanH = clampFloat(Math.round(stageH * 0.86), 116, 156);
   const centerX = (innerW - fanW) / 2;
-  const pocketTop = stageH - fanH + 22;
-  const spreadX = clampFloat((innerW - fanW) * 0.44, 22, 46);
+  const pocketTop = Math.max(6, Math.round((stageH - fanH) * 0.54));
+  const spreadX = clampFloat((innerW - fanW) * 0.42, 20, 42);
 
   const rowGap = 6;
   const rowW = Math.max(
@@ -70,10 +70,10 @@ export function WorldbookDeck({
     : '世界观参考 / Worldbooks';
 
   const widePoses = [
-    { left: centerX - spreadX * 1.25, top: pocketTop + 26, deg: -32, opacity: 0 },
-    { left: centerX - spreadX * 1.05, top: pocketTop + 16, deg: -21, opacity: 1 },
-    { left: centerX - spreadX * 0.14, top: pocketTop + 6, deg: -7, opacity: 1 },
-    { left: centerX + spreadX * 0.85, top: pocketTop - 4, deg: 7, opacity: 1 },
+    { left: centerX - spreadX * 0.88, top: pocketTop + 12, deg: -18, opacity: 0 },
+    { left: centerX - spreadX * 0.86, top: pocketTop + 9, deg: -12.5, opacity: 1 },
+    { left: centerX - spreadX * 0.03, top: pocketTop + 3, deg: -3.5, opacity: 1 },
+    { left: centerX + spreadX * 0.84, top: pocketTop - 2, deg: 5.5, opacity: 1 },
   ];
 
   return (
@@ -96,7 +96,13 @@ export function WorldbookDeck({
           className="mmk-worldbook-circle-btn"
           data-testid="worldbook-open-grimoire"
           bindtap={onOpenGrimoire}
-        />
+        >
+          <image
+            className="mmk-sf-icon-xs"
+            src={sfIcons.grimoireOpen}
+            mode="aspectFit"
+          />
+        </view>
       </view>
 
       {showCaption && activeEntry ? (
@@ -186,6 +192,15 @@ export function WorldbookDeck({
               ) : null}
 
               <view>
+                {!isMobileMode ? (
+                  <text
+                    className={
+                      useLightInk ? 'mmk-book-codex-dark' : 'mmk-book-codex-light'
+                    }
+                  >
+                    {`CODEX · 0${idx + 1}`}
+                  </text>
+                ) : null}
                 <text
                   className={
                     useLightInk ? 'mmk-book-title-dark' : 'mmk-book-title-light'
@@ -194,8 +209,8 @@ export function WorldbookDeck({
                     fontSize: isMobileMode
                       ? '10.5px'
                       : rank === 3
-                        ? '14px'
-                        : '12px',
+                        ? '13.5px'
+                        : '11.5px',
                   }}
                 >
                   {entry.titleZh}
@@ -219,7 +234,7 @@ export function WorldbookDeck({
                   />
                   <image
                     className="mmk-book-crest"
-                    style={{ width: '18px', height: '18px' }}
+                    style={{ width: '20px', height: '20px' }}
                     src={useLightInk ? sfIcons.codexDark : sfIcons.codexLight}
                     mode="aspectFit"
                   />

@@ -13,11 +13,21 @@ export interface NavRailProps {
   onCyclePersona: () => void;
 }
 
-const MOBILE_ITEMS: Array<{ id: MobileTab; label: string }> = [
-  { id: 'view', label: '视角' },
-  { id: 'control', label: '控制' },
-  { id: 'personas', label: '人设' },
-  { id: 'worldbooks', label: '世界书' },
+const MOBILE_ITEMS: Array<{
+  id: MobileTab;
+  label: string;
+  icon: string;
+  activeIcon: string;
+}> = [
+  { id: 'view', label: '视角', icon: sfIcons.navPov, activeIcon: sfIcons.navPovActive },
+  { id: 'control', label: '控制', icon: sfIcons.navCtrl, activeIcon: sfIcons.navCtrlActive },
+  { id: 'personas', label: '人设', icon: sfIcons.navPersona, activeIcon: sfIcons.navPersonaActive },
+  {
+    id: 'worldbooks',
+    label: '世界书',
+    icon: sfIcons.navWorldbook,
+    activeIcon: sfIcons.navWorldbookActive,
+  },
 ];
 
 const WIDE_SECTIONS: Array<{
@@ -136,11 +146,12 @@ export function NavRail({
                     }
                   }}
                 >
+                  {isActive ? <view className="mmk-rail-active-bar" /> : null}
                   <image
                     className="mmk-sf-icon-nav"
                     src={isActive ? item.activeIcon : item.icon}
                     mode="aspectFit"
-                    style={{ opacity: isActive ? 1 : 0.72 }}
+                    style={{ opacity: isActive ? 1 : 0.78 }}
                   />
                 </view>
               );
@@ -182,6 +193,12 @@ export function NavRail({
                 className="mmk-mobile-tab-btn"
                 bindtap={() => onSelectSection(item.id)}
               >
+                <image
+                  className="mmk-mobile-tab-icon"
+                  src={isActive ? item.activeIcon : item.icon}
+                  mode="aspectFit"
+                  style={{ opacity: isActive ? 1 : 0.68 }}
+                />
                 <text
                   className={
                     isActive

@@ -17,7 +17,7 @@ import type {
   VideoFeedMode,
 } from '@mimiko/core';
 import povTabletopFpv from '../assets/pov-tabletop-fpv.jpg';
-import { sfIcons } from '../icons/sfIcons';
+import { getDieIconFromFormula, sfIcons } from '../icons/sfIcons';
 import './POVViewport.css';
 
 export interface POVViewportProps {
@@ -419,22 +419,33 @@ export function POVViewport({
             pointerEvents: wideHudOpacity < 0.25 ? 'none' : 'auto',
           }}
         >
-          {SCENE_QUICK_PROMPTS.map((prompt, idx) => (
-            <view
-              key={prompt}
-              className="mmk-pov-quick-chip"
-              bindtap={() => onQuickPrompt?.(prompt)}
-            >
-              {idx === 0 ? (
+          {SCENE_QUICK_PROMPTS.map((prompt, idx) => {
+            const isArcane = idx === 2;
+            const iconSrc =
+              idx === 0
+                ? sfIcons.compass
+                : idx === 1
+                  ? sfIcons.sparkleBrass
+                  : sfIcons.sparkleArcane;
+            return (
+              <view
+                key={prompt}
+                className={
+                  isArcane
+                    ? 'mmk-pov-quick-chip mmk-pov-quick-chip-arcane'
+                    : 'mmk-pov-quick-chip'
+                }
+                bindtap={() => onQuickPrompt?.(prompt)}
+              >
                 <image
                   className="mmk-pov-quick-ic"
-                  src={sfIcons.sparkleBrass}
+                  src={iconSrc}
                   mode="aspectFit"
                 />
-              ) : null}
-              <text className="mmk-pov-quick-text">{prompt}</text>
-            </view>
-          ))}
+                <text className="mmk-pov-quick-text">{prompt}</text>
+              </view>
+            );
+          })}
         </view>
 
         {/* Mobile double-ring crosshair reticle */}
@@ -505,6 +516,11 @@ export function POVViewport({
             style={{ top: toastTop, left: '14px' }}
           >
             <view className="mmk-dice-badge">
+              <image
+                className="mmk-dice-badge-icon"
+                src={getDieIconFromFormula(toastDice.formula)}
+                mode="aspectFit"
+              />
               <text className="mmk-dice-badge-val">{`${toastDice.value}`}</text>
             </view>
 
@@ -566,9 +582,13 @@ export function POVViewport({
         ) : null}
       </view>
 
-      {/* Full unclipped circular brushed-brass rotary dial on left POV border */}
+      {/* Right-Edge Guild Brass Sidebar Toggle Handle (Wide only) */}
       <view
-        className="mmk-pov-rotary-recess"
+        className={
+          sidebarCollapsed
+            ? 'mmk-pov-sidebar-handle mmk-pov-sidebar-handle-collapsed'
+            : 'mmk-pov-sidebar-handle'
+        }
         data-testid="pov-rotary-dial"
         style={{
           opacity: Number(wideHudOpacity.toFixed(2)),
@@ -576,15 +596,12 @@ export function POVViewport({
         }}
         bindtap={onToggleSidebar}
       >
-        <view
-          className="mmk-pov-rotary-wheel"
-          style={{
-            transform: sidebarCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-          }}
-        >
-          <view className="mmk-pov-rotary-ring" />
-          <view className="mmk-pov-rotary-tick" />
-        </view>
+        <image
+          className="mmk-pov-sidebar-ic"
+          src={sfIcons.sidebarRight}
+          mode="aspectFit"
+          style={{ opacity: sidebarCollapsed ? 1 : 0.88 }}
+        />
       </view>
     </view>
   );

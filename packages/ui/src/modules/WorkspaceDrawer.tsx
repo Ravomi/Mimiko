@@ -17,7 +17,7 @@ import type {
   WorkspaceSection,
 } from '@mimiko/core';
 import avatarBard from '../assets/avatar-bard.jpg';
-import { sfIcons } from '../icons/sfIcons';
+import { getDieIcon, sfIcons } from '../icons/sfIcons';
 import { BrassSlider } from './MiniControlPanel';
 import { AffinityRing, getPersonaIcon } from './PersonaPanel';
 import './WorkspaceDrawer.css';
@@ -202,7 +202,7 @@ const LANDMARK_BADGE: Record<string, string> = {
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
   olive: '#4e5f3d',
-  brass: '#5c4c2f',
+  brass: '#3c3154',
   terracotta: '#6b3e30',
 };
 
@@ -498,7 +498,7 @@ export function WorkspaceDrawer({
                           >
                             <image
                               className="mmk-st-die-ic"
-                              src={sfIcons.dice}
+                              src={getDieIcon(sides)}
                               mode="aspectFit"
                             />
                             <text className="mmk-st-die-label">{`D${sides}`}</text>
@@ -734,7 +734,11 @@ export function WorkspaceDrawer({
                           bindtap={() => onSelectPersona(persona.id)}
                         >
                           <view
-                            className="mmk-st-avatar-md"
+                            className={
+                              persona.accent === 'brass'
+                                ? 'mmk-st-avatar-md mmk-st-avatar-arcane'
+                                : 'mmk-st-avatar-md'
+                            }
                             style={{ backgroundColor: AVATAR_TONE[persona.accent] }}
                           >
                             {persona.id === 'bard' ? (
@@ -745,7 +749,7 @@ export function WorkspaceDrawer({
                               />
                             ) : (
                               <image
-                                className="mmk-st-ic-22"
+                                className="mmk-st-ic-30"
                                 src={getPersonaIcon(persona.id)}
                                 mode="aspectFit"
                               />
@@ -778,7 +782,11 @@ export function WorkspaceDrawer({
                     <view className="mmk-st-hero-row">
                       <view className="mmk-st-hero-left">
                         <view
-                          className="mmk-st-avatar-lg"
+                          className={
+                            activePersona.accent === 'brass'
+                              ? 'mmk-st-avatar-lg mmk-st-avatar-arcane'
+                              : 'mmk-st-avatar-lg'
+                          }
                           style={{
                             backgroundColor: AVATAR_TONE[activePersona.accent],
                           }}
@@ -791,7 +799,7 @@ export function WorkspaceDrawer({
                             />
                           ) : (
                             <image
-                              className="mmk-st-ic-28"
+                              className="mmk-st-ic-38"
                               src={getPersonaIcon(activePersona.id)}
                               mode="aspectFit"
                             />
@@ -1368,6 +1376,21 @@ export function WorkspaceDrawer({
                         </text>
                       )}
                     </view>
+                  </view>
+
+                  <view className="mmk-st-pane">
+                    <view className="mmk-st-pane-head" style={{ marginBottom: '8px' }}>
+                      <text className="mmk-st-pane-title">开源与图标素材致谢</text>
+                      <view className="mmk-st-badge-brass">
+                        <text className="mmk-st-badge-text">ICONIFY 80/20</text>
+                      </view>
+                    </view>
+                    <text className="mmk-st-credit-line">
+                      • Phosphor Icons — Helena Zhang &amp; Tobias Fried（MIT License），承担日常导航与常规操作图标（Regular / Gold Duotone）。
+                    </text>
+                    <text className="mmk-st-credit-line">
+                      • Game-icons.net — Lorc、Delapouite、Skoll 及社区作者（CC BY 3.0），承担 D4–D20 多面骰、职业徽记与典籍封印；已按 Mimiko 古金币 / 奥术紫配色与尺寸统一重绘。
+                    </text>
                   </view>
                 </view>
               </view>

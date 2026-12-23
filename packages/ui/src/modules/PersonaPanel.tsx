@@ -23,8 +23,11 @@ interface AffinityRingProps {
 
 export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
   const pct = clampFloat(Math.round(percent), 0, 100);
-  const arcColor = '#d8b263';
+  const arcColor = '#efc981';
   const dim = 'transparent';
+  const half = size / 2;
+  const rightDeg = -135 + clampFloat(pct, 0, 50) * 3.6;
+  const leftDeg = -135 + clampFloat(pct - 50, 0, 50) * 3.6;
   return (
     <view
       className="mmk-ring-wrap"
@@ -38,21 +41,61 @@ export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
         style={{
           width: `${size}px`,
           height: `${size}px`,
-          borderRadius: `${size / 2}px`,
+          borderRadius: `${half}px`,
         }}
       />
       <view
-        className="mmk-ring-arc"
+        className="mmk-ring-clip"
         style={{
-          width: `${size}px`,
+          left: `${half}px`,
+          top: '0px',
+          width: `${half}px`,
           height: `${size}px`,
-          borderRadius: `${size / 2}px`,
-          borderTopColor: pct >= 12 ? arcColor : dim,
-          borderRightColor: pct >= 38 ? arcColor : dim,
-          borderBottomColor: pct >= 63 ? arcColor : dim,
-          borderLeftColor: pct >= 88 ? arcColor : dim,
         }}
-      />
+      >
+        <view
+          className="mmk-ring-semi"
+          style={{
+            left: `-${half}px`,
+            top: '0px',
+            width: `${size}px`,
+            height: `${size}px`,
+            borderRadius: `${half}px`,
+            borderTopColor: pct > 0 ? arcColor : dim,
+            borderRightColor: pct > 0 ? arcColor : dim,
+            borderBottomColor: dim,
+            borderLeftColor: dim,
+            transform: `rotate(${rightDeg.toFixed(1)}deg)`,
+          }}
+        />
+      </view>
+      {pct > 50 ? (
+        <view
+          className="mmk-ring-clip"
+          style={{
+            left: '0px',
+            top: '0px',
+            width: `${half}px`,
+            height: `${size}px`,
+          }}
+        >
+          <view
+            className="mmk-ring-semi"
+            style={{
+              left: '0px',
+              top: '0px',
+              width: `${size}px`,
+              height: `${size}px`,
+              borderRadius: `${half}px`,
+              borderTopColor: dim,
+              borderRightColor: dim,
+              borderBottomColor: arcColor,
+              borderLeftColor: arcColor,
+              transform: `rotate(${leftDeg.toFixed(1)}deg)`,
+            }}
+          />
+        </view>
+      ) : null}
       <text className="mmk-ring-text" style={{ fontSize }}>
         {`${pct}%`}
       </text>
@@ -62,7 +105,7 @@ export function AffinityRing({ percent, size, fontSize }: AffinityRingProps) {
 
 const AVATAR_TONE: Record<Persona['accent'], string> = {
   olive: '#4e5f3d',
-  brass: '#5c4c2f',
+  brass: '#3c3154',
   terracotta: '#6b3e30',
 };
 
@@ -143,7 +186,7 @@ export function PersonaPanel({
           {isMobileMode ? '切换人设 / Personas' : '人设切换 / Personas'}
         </text>
         <text className="mmk-editorial-micro">
-          {`${String(personas.length).padStart(2, '0')} PRESETS`}
+          {`${String(personas.length).padStart(2, '0')} PRESETS ›`}
         </text>
       </view>
 
@@ -224,7 +267,11 @@ export function PersonaPanel({
 
                 {showWideMedallion ? (
                   <view
-                    className="mmk-persona-medallion"
+                    className={
+                      persona.accent === 'brass'
+                        ? 'mmk-persona-medallion mmk-persona-medallion-arcane'
+                        : 'mmk-persona-medallion'
+                    }
                     style={{
                       backgroundColor: AVATAR_TONE[persona.accent],
                       width: cardW >= 220 ? '42px' : '34px',
